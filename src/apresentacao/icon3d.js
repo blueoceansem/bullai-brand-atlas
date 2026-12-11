@@ -3,8 +3,8 @@ import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SYMBOL_PARTS, SYMBOL_W, SYMBOL_H } from './logo.js';
 
-const JADE = '#26B99A';
-const GRAF = '#252B29'; // ícone oficial "Verde jade": quadrado jade + símbolo grafite
+const JADE = '#08176C'; // quadrado Índigo
+const GRAF = '#FFFCF1'; // símbolo Espuma
 
 function roundedSquare(size, radius) {
   const s = new THREE.Shape();
@@ -27,10 +27,10 @@ function haloTexture() {
   c.width = c.height = 256;
   const g = c.getContext('2d');
   const grd = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  grd.addColorStop(0, 'rgba(38,185,154,0.95)');
-  grd.addColorStop(0.28, 'rgba(38,185,154,0.42)');
-  grd.addColorStop(0.6, 'rgba(38,185,154,0.10)');
-  grd.addColorStop(1, 'rgba(38,185,154,0)');
+  grd.addColorStop(0, 'rgba(118, 167, 254,0.95)');
+  grd.addColorStop(0.28, 'rgba(118, 167, 254,0.42)');
+  grd.addColorStop(0.6, 'rgba(118, 167, 254,0.10)');
+  grd.addColorStop(1, 'rgba(118, 167, 254,0)');
   g.fillStyle = grd;
   g.fillRect(0, 0, 256, 256);
   const t = new THREE.CanvasTexture(c);
@@ -39,7 +39,7 @@ function haloTexture() {
 }
 
 /**
- * Ícone 3D da Bullai num canvas fixo, controlado por um objeto de estado
+ * Ícone 3D da Blue Ocean num canvas fixo, controlado por um objeto de estado
  * (posição em fração da tela, tamanho em fração da altura, rotações).
  * O GSAP anima esse estado; o loop só lê e desenha.
  * O estado pode vir de fora: assim a página já anima os números antes de a cena
@@ -75,7 +75,7 @@ export function createIcon(canvas, state = { vx: 0.5, vy: 0.5, size: 0, rx: 0, r
   tileGeo.computeBoundingBox();
   const tileMat = new THREE.MeshPhysicalMaterial({
     color: JADE, roughness: 0.4, metalness: 0, clearcoat: 0.85, clearcoatRoughness: 0.16,
-    emissive: JADE, emissiveIntensity: 0.03,
+    emissive: '#1F3BA8', emissiveIntensity: 0.12,
   });
   body.add(new THREE.Mesh(tileGeo, tileMat));
 
@@ -84,10 +84,10 @@ export function createIcon(canvas, state = { vx: 0.5, vy: 0.5, size: 0, rx: 0, r
   const parsed = new SVGLoader().parse(svg);
   const shapes = parsed.paths.flatMap((p) => p.toShapes(true));
   const symGeo = new THREE.ExtrudeGeometry(shapes, {
-    depth: 30, bevelEnabled: true, bevelThickness: 7, bevelSize: 4, bevelSegments: 5, curveSegments: 12,
+    depth: 18, bevelEnabled: true, bevelThickness: 4, bevelSize: 2, bevelSegments: 5, curveSegments: 12,
   });
   symGeo.center();
-  const k = (SIZE * 0.7) / SYMBOL_H;
+  const k = (SIZE * 0.66) / SYMBOL_W;
   symGeo.scale(k, k, k);
   symGeo.computeBoundingBox();
   const symMat = new THREE.MeshPhysicalMaterial({
@@ -114,7 +114,7 @@ export function createIcon(canvas, state = { vx: 0.5, vy: 0.5, size: 0, rx: 0, r
   const key = new THREE.DirectionalLight(0xffffff, 1.15);
   key.position.set(-3.5, 4.5, 6);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x8ff3da, 1.0);
+  const rim = new THREE.DirectionalLight(0x9bbffe, 1.0);
   rim.position.set(5, -2.5, -2);
   scene.add(rim);
   const fill = new THREE.DirectionalLight(0xffffff, 0.22);

@@ -1,5 +1,5 @@
-BULLAI · KIT DA MARCA
-Versão 2.0 · 2026
+BLUE OCEAN · KIT DA MARCA
+Versão 1.0 · 2027
 
 O QUE TEM AQUI
   logo/      Assinatura horizontal (símbolo + nome), em SVG e PNG
@@ -8,29 +8,34 @@ O QUE TEM AQUI
   cores/     Cores da marca em CSS e JSON
 
 QUAL VERSÃO DO LOGO USAR
-  bullai-logo-principal       Principal. Fundos escuros. É a versão preferencial.
-  bullai-logo-positiva        Principal positiva. Fundos claros e documentos.
-  bullai-logo-mono-clara      Monocromática clara. Fotografias e fundos escuros.
-  bullai-logo-mono-escura     Monocromática escura. Sobre o verde jade e fundos claros.
+  blue-ocean-logo-principal       Principal. Espuma sobre Abissal. É a versão preferencial.
+  blue-ocean-logo-positiva        Positiva. Índigo sobre Espuma: fundos claros e materiais impressos.
+  blue-ocean-logo-mono-clara      Monocromática Índigo. Espuma sobre Índigo: método, proposta e campanha.
+  blue-ocean-logo-mono-escura     Monocromática Céu. Fundo sobre Céu: cultura e campanha.
 
 CORES
-  Verde jade     #26B99A   RGB 38 185 154   CMYK 79 0 17 27
-  Preto suave    #141716   RGB 20 23 22   CMYK 13 0 4 91
-  Grafite        #252B29   RGB 37 43 41   CMYK 14 0 5 83
-  Branco suave   #F4F7F6   RGB 244 247 246   CMYK 1 0 0 3
+  Fundo          #000914   RGB 0 9 20   CMYK 100 85 55 80
+  Abissal        #012444   RGB 1 36 68   CMYK 100 75 35 45
+  Índigo         #08176C   RGB 8 23 108   CMYK 100 90 10 25
+  Céu            #76A7FE   RGB 118 167 254   CMYK 55 30 0 0
+  Espuma         #FFFCF1   RGB 255 252 241   CMYK 0 1 5 0
+  Areia          #F5DFA1   RGB 245 223 161   CMYK 3 10 42 0
 
 REGRAS RÁPIDAS
-  Área de proteção: deixe ao redor da marca um espaço igual à altura do "u" do logotipo.
+  Área de proteção: deixe ao redor da marca um espaço igual à metade da altura da assinatura.
   Tamanho mínimo:
-    Logotipo principal: 120 px de largura (digital), 30 mm de largura (impresso)
-    Símbolo: 24 px de altura (digital), 8 mm de altura (impresso)
+    Assinatura completa: 120 px de largura (digital), 30 mm de largura (impresso)
+    Símbolo: 24 px de largura (digital), 8 mm de largura (impresso)
     Ícone · favicon: 16 × 16 px (digital), 6 mm (impresso)
   Não distorça, não rotacione, não troque as cores, não aplique sombras, brilhos
   ou degradês, não reorganize os elementos e não aplique sobre fundos sem contraste.
-  Verde jade sobre branco suave tem contraste de 2,3:1: use só em grafismos, nunca em texto.
+  Céu sobre Espuma tem contraste de 2,3:1: use só em grafismos, nunca em texto.
+  Areia é só tipografia: no máximo uma palavra por peça. O divisor do logo é sempre Areia.
 
 TIPOGRAFIA
-  Manrope (gratuita): https://fonts.google.com/specimen/Manrope
+  Inter (principal): https://fonts.google.com/specimen/Inter
+  Schibsted Grotesk (campanhas): https://fonts.google.com/specimen/Schibsted+Grotesk
+  IBM Plex Mono (rótulos e números): https://fonts.google.com/specimen/IBM+Plex+Mono
 
 Use SVG sempre que possível: ele não perde qualidade em nenhum tamanho.
 Os PNG têm fundo transparente.

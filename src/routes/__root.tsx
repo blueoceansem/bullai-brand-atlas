@@ -81,17 +81,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Bullai · Manual de Marca" },
+      { title: "Blue Ocean · Manual de identidade 2027" },
       {
         name: "description",
-        content: "Manual de marca da Bullai: símbolo, logotipo, cores, tipografia e aplicações.",
+        content:
+          "Manual de identidade visual da Blue Ocean 2027: estratégia, marca, cores, tipografia, elementos e aplicações.",
       },
-      { name: "theme-color", content: "#141716" },
+      { name: "theme-color", content: "#000914" },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Bullai · Manual de Marca" },
+      { property: "og:title", content: "Blue Ocean · Manual de identidade 2027" },
       {
         property: "og:description",
-        content: "Símbolo, logotipo, cores, tipografia e aplicações da marca Bullai.",
+        content: "Estratégia, dados e luz para crescer onde ninguém mais está.",
       },
       { property: "og:locale", content: "pt_BR" },
       { property: "og:type", content: "website" },

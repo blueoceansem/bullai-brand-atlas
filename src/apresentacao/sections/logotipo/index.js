@@ -31,7 +31,7 @@ const TOQUE_TETO = 8000; // ms, no máximo, à espera do fim da inércia depois 
 const camadasHTML = LOGO_VERSIONS.map((v, i) => `
         <div class="logotipo__camada" id="logotipo-painel-${v.id}" role="tabpanel" aria-labelledby="logotipo-aba-${v.id}"${i ? ' aria-hidden="true"' : ''} data-fundo="${v.bg}" style="--fundo:${HEX[v.bg]};--tinta:${HEX[v.word]}${i ? ';visibility:hidden' : ''}">
           <p class="logotipo__contador"><span aria-hidden="true">${dois(i + 1)} / ${dois(TOTAL)}</span><span class="sr-only">Versão ${i + 1} de ${TOTAL}</span></p>
-          ${lockupSVG({ symbol: HEX[v.symbol], word: HEX[v.word], cls: 'logotipo__marca', label: `Assinatura Bullai na versão ${v.name.toLowerCase()}` })}
+          ${lockupSVG({ symbol: HEX[v.symbol], word: HEX[v.word], div: v.div ? HEX[v.div] : '', cls: 'logotipo__marca', label: `Assinatura Blue Ocean na versão ${v.name.toLowerCase()}` })}
           <div class="logotipo__legenda">
             <h3 class="logotipo__nome">${v.name}</h3>
             <p class="logotipo__uso">${v.use}</p>
@@ -47,12 +47,12 @@ const abasHTML = LOGO_VERSIONS.map((v, i) => `
 
 const iconesHTML = ICON_VERSIONS.map((v) => `
         <li class="logotipo__icone" data-fundo="${v.bg}">
-          <span class="logotipo__icone-arte">${iconSVG({ bg: HEX[v.bg], fg: HEX[v.fg], label: `Ícone Bullai na versão ${v.name.toLowerCase()}` })}</span>
+          <span class="logotipo__icone-arte">${iconSVG({ bg: HEX[v.bg], fg: HEX[v.fg], label: `Ícone Blue Ocean na versão ${v.name.toLowerCase()}` })}</span>
           <span class="label">${v.name}</span>
         </li>`).join('');
 
-// A escala usa o ícone verde jade, em px reais de CSS.
-const iconeJade = ICON_VERSIONS.find((v) => v.id === 'jade');
+// A escala usa o ícone Céu, em px reais de CSS.
+const iconeJade = ICON_VERSIONS.find((v) => v.id === 'abissal');
 const escalaHTML = ICON_SCALE.map((px) => `
           <li class="logotipo__degrau">
             <span class="logotipo__degrau-arte" style="width:${px}px;height:${px}px">${iconSVG({ bg: HEX[iconeJade.bg], fg: HEX[iconeJade.fg] })}</span>

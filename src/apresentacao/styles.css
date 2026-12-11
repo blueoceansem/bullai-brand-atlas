@@ -1,4 +1,8 @@
-@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/schibsted-grotesk';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-mono/500-italic.css';
+@import '@fontsource/ibm-plex-mono/600-italic.css';
 @import 'lenis/dist/lenis.css';
 
 /* =====================================================================
@@ -6,19 +10,23 @@
    ===================================================================== */
 :root {
   /* cores da marca */
-  --ink: #141716;
-  --ink-deep: #0c0f0e;
-  --graf: #252b29;
-  --jade: #26b99a;
-  --jade-light: #8ff3da;
-  --off: #f4f7f6;
+  --ink: #000914;
+  --ink-deep: #00050c;
+  --indigo: #08176C;
+  --areia: #F5DFA1;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --disp: "Schibsted Grotesk Variable", "Schibsted Grotesk", "Inter Variable", sans-serif;
+  --graf: #012444;
+  --jade: #76A7FE;
+  --jade-light: #BFD5FF;
+  --off: #FFFCF1;
   --red: #ff5a5f; /* só para "uso incorreto" e erros */
-  --on-red: var(--ink); /* texto sobre o vermelho: preto suave dá 5,9:1 (branco dá 3:1) */
+  --on-red: var(--ink); /* texto sobre o vermelho: Fundo dá 5,9:1 (branco dá 3:1) */
 
   /* texto sobre fundo escuro (padrão da página) */
-  --muted: rgba(244, 247, 246, 0.66);
-  --faint: rgba(244, 247, 246, 0.52); /* 5,1:1 sobre o preto suave: serve a texto de 12 px */
-  --line: rgba(244, 247, 246, 0.1);
+  --muted: rgba(255, 252, 241, 0.66);
+  --faint: rgba(255, 252, 241, 0.52); /* 5,1:1 sobre o Fundo: serve a texto de 12 px */
+  --line: rgba(255, 252, 241, 0.1);
 
   /* medidas */
   --pad: clamp(24px, 6vw, 120px);
@@ -32,8 +40,9 @@
   --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
 
   /* escala de texto */
-  --fs-title: clamp(40px, 5.4vw, 104px);
-  --fs-title-s: clamp(30px, 3.4vw, 60px);
+  --fs-title: clamp(36px, 4.8vw, 92px);
+  --fs-title-s: clamp(28px, 3vw, 56px);
+  --ceu-claro: #3C74FD; /* destaque em mono sobre fundo claro, como no Figma */
   --fs-h3: clamp(20px, 1.53vw, 26px);
   --fs-lead: clamp(17px, 1.4vw, 22px);
   --fs-body: clamp(15px, 1.05vw, 18px);
@@ -54,7 +63,7 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 body {
-  font-family: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+  font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -84,7 +93,7 @@ button { font: inherit; color: inherit; }
   position: fixed; left: 16px; top: 16px; z-index: 120;
   padding: 12px 18px; border-radius: 999px;
   background: var(--off); color: var(--ink);
-  font-size: 14px; font-weight: 700; text-decoration: none;
+  font-size: 14px; font-weight: 600; text-decoration: none;
   transform: translateY(-200%);
 }
 .skip:focus-visible { transform: none; outline: 2px solid var(--jade); outline-offset: 3px; }
@@ -117,13 +126,13 @@ button { font: inherit; color: inherit; }
 }
 .intro__glow {
   position: absolute; width: 70vmin; height: 70vmin; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(38, 185, 154, 0.42), rgba(38, 185, 154, 0.12) 45%, rgba(38, 185, 154, 0));
+  background: radial-gradient(closest-side, rgba(118, 167, 254, 0.42), rgba(118, 167, 254, 0.12) 45%, rgba(118, 167, 254, 0));
   opacity: 0; transform: scale(0.6);
 }
-.intro__symbol { position: relative; width: clamp(104px, 11vw, 168px); height: auto; overflow: visible; }
+.intro__symbol { position: relative; width: clamp(200px, 20vw, 320px); height: auto; overflow: visible; }
 .intro__symbol path {
   fill: var(--jade); fill-opacity: 0;
-  stroke: var(--jade); stroke-width: 4; stroke-linejoin: round;
+  stroke: var(--jade); stroke-width: 2.5; stroke-linejoin: round;
 }
 .intro__meta {
   position: absolute; left: 0; right: 0; bottom: 36px;
@@ -142,12 +151,12 @@ button { font: inherit; color: inherit; }
    Menu (muda de cor conforme o tema da seção que passa por baixo)
    ===================================================================== */
 .nav {
-  --nav-fg: rgba(244, 247, 246, 0.72);
+  --nav-fg: rgba(255, 252, 241, 0.72);
   --nav-fg-strong: var(--off);
-  --nav-pill: rgba(20, 23, 22, 0.5);
-  --nav-pill-border: rgba(244, 247, 246, 0.08);
-  --nav-hover: rgba(244, 247, 246, 0.08);
-  --nav-scrim: 20, 23, 22;
+  --nav-pill: rgba(0, 9, 20, 0.5);
+  --nav-pill-border: rgba(255, 252, 241, 0.08);
+  --nav-hover: rgba(255, 252, 241, 0.08);
+  --nav-scrim: 0, 9, 20;
   --nav-cta-bg: var(--jade);
   --nav-cta-fg: var(--ink);
   --logo-symbol: var(--jade);
@@ -157,21 +166,21 @@ button { font: inherit; color: inherit; }
   padding: 18px 28px;
 }
 .nav[data-theme='light'] {
-  --nav-fg: rgba(20, 23, 22, 0.72);
+  --nav-fg: rgba(0, 9, 20, 0.72);
   --nav-fg-strong: var(--ink);
-  --nav-pill: rgba(244, 247, 246, 0.62);
-  --nav-pill-border: rgba(20, 23, 22, 0.1);
-  --nav-hover: rgba(20, 23, 22, 0.07);
-  --nav-scrim: 244, 247, 246;
+  --nav-pill: rgba(255, 252, 241, 0.62);
+  --nav-pill-border: rgba(0, 9, 20, 0.1);
+  --nav-hover: rgba(0, 9, 20, 0.07);
+  --nav-scrim: 255, 252, 241;
   --logo-word: var(--ink);
 }
 .nav[data-theme='jade'] {
-  --nav-fg: rgba(20, 23, 22, 0.8);
+  --nav-fg: rgba(0, 9, 20, 0.8);
   --nav-fg-strong: var(--ink);
-  --nav-pill: rgba(20, 23, 22, 0.1);
-  --nav-pill-border: rgba(20, 23, 22, 0.14);
-  --nav-hover: rgba(20, 23, 22, 0.1);
-  --nav-scrim: 38, 185, 154;
+  --nav-pill: rgba(0, 9, 20, 0.1);
+  --nav-pill-border: rgba(0, 9, 20, 0.14);
+  --nav-hover: rgba(0, 9, 20, 0.1);
+  --nav-scrim: 118, 167, 254;
   --nav-cta-bg: var(--ink);
   --nav-cta-fg: var(--off);
   --logo-symbol: var(--ink);
@@ -203,7 +212,7 @@ button { font: inherit; color: inherit; }
 .nav__links a[aria-current='true'] { background: var(--nav-hover); color: var(--nav-fg-strong); font-weight: 600; }
 .nav__cta {
   justify-self: end; display: inline-flex; align-items: center; gap: 8px;
-  font-size: 13px; font-weight: 700; color: var(--nav-cta-fg); background: var(--nav-cta-bg);
+  font-size: 13px; font-weight: 600; color: var(--nav-cta-fg); background: var(--nav-cta-bg);
   padding: 10px 18px; border-radius: 999px; text-decoration: none;
   transition: background-color 0.35s, color 0.35s, transform 0.25s var(--ease-out);
 }
@@ -231,7 +240,7 @@ button { font: inherit; color: inherit; }
   position: fixed; inset: 0; z-index: 49;
   display: grid; align-content: center;
   padding: 96px var(--pad) 48px;
-  background: rgba(20, 23, 22, 0.98);
+  background: rgba(0, 9, 20, 0.98);
   opacity: 0; visibility: hidden;
   transition: opacity 0.35s, visibility 0s 0.35s;
 }
@@ -240,7 +249,7 @@ button { font: inherit; color: inherit; }
 .menu a {
   display: flex; align-items: baseline; gap: 16px;
   padding: 14px 0; border-bottom: 1px solid var(--line);
-  font-size: clamp(26px, 7.6vw, 44px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
+  font-size: clamp(26px, 7.6vw, 44px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1;
   color: var(--off); text-decoration: none;
 }
 .menu a span { min-width: 2.4em; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: var(--jade); }
@@ -256,7 +265,15 @@ button { font: inherit; color: inherit; }
 /* =====================================================================
    Palco 3D (ícone)
    ===================================================================== */
-.stage { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 4; pointer-events: none; }
+.onda { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; transform-origin: 0 0; will-change: transform; }
+/* antes de ir para o lugar do símbolo (placeOnda, em main.js) ela não aparece */
+.onda:not(.is-placed) { visibility: hidden; }
+.onda svg { display: block; width: 100%; height: auto; overflow: visible; }
+.wm-div, .hl-linha { transform-box: fill-box; transform-origin: 50% 50%; }
+.hero__video { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.hero__video.is-off { display: none; }
+.hero__veu { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(80% 70% at 50% 45%, rgba(0, 9, 20, 0.35), rgba(0, 9, 20, 0.82) 100%), linear-gradient(180deg, rgba(0, 9, 20, 0.55), rgba(1, 36, 68, 0.35) 50%, rgba(0, 9, 20, 0.9)); }
 
 /* =====================================================================
    Hero
@@ -264,32 +281,32 @@ button { font: inherit; color: inherit; }
 .hero { position: relative; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; isolation: isolate; }
 .hero::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; z-index: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgba(20, 23, 22, 0) 0%, rgba(20, 23, 22, 0.75) 60%, var(--ink) 100%);
+  background: linear-gradient(180deg, rgba(0, 9, 20, 0) 0%, rgba(0, 9, 20, 0.75) 60%, var(--ink) 100%);
 }
 .hero__bg {
   position: absolute; inset: 0; z-index: -3;
   background:
-    radial-gradient(70% 60% at 78% 18%, rgba(38, 185, 154, 0.12), transparent 62%),
-    radial-gradient(55% 55% at 12% 92%, rgba(38, 185, 154, 0.07), transparent 60%),
+    radial-gradient(70% 60% at 78% 18%, rgba(118, 167, 254, 0.12), transparent 62%),
+    radial-gradient(55% 55% at 12% 92%, rgba(118, 167, 254, 0.07), transparent 60%),
     linear-gradient(180deg, var(--ink) 0%, var(--ink) 70%, #121514 100%);
 }
 .aurora { position: absolute; inset: 0; z-index: -2; overflow: hidden; filter: blur(56px); opacity: 0; }
 .aurora i { position: absolute; display: block; border-radius: 50%; mix-blend-mode: screen; will-change: transform; }
 .aurora i:nth-child(1) {
   width: 74vw; height: 20vw; right: -22vw; top: 4vh;
-  background: linear-gradient(90deg, rgba(38, 185, 154, 0), rgba(38, 185, 154, 0.6) 42%, rgba(143, 243, 218, 0.42) 68%, rgba(38, 185, 154, 0));
+  background: linear-gradient(90deg, rgba(118, 167, 254, 0), rgba(118, 167, 254, 0.6) 42%, rgba(143, 243, 218, 0.42) 68%, rgba(118, 167, 254, 0));
   transform: rotate(-31deg);
   animation: aurora1 17s ease-in-out infinite alternate;
 }
 .aurora i:nth-child(2) {
   width: 52vw; height: 11vw; right: -10vw; top: 30vh;
-  background: linear-gradient(90deg, rgba(38, 185, 154, 0), rgba(38, 185, 154, 0.5) 50%, rgba(38, 185, 154, 0));
+  background: linear-gradient(90deg, rgba(118, 167, 254, 0), rgba(118, 167, 254, 0.5) 50%, rgba(118, 167, 254, 0));
   transform: rotate(-29deg);
   animation: aurora2 13s ease-in-out infinite alternate;
 }
 .aurora i:nth-child(3) {
   width: 46vw; height: 46vw; left: -18vw; bottom: -26vw;
-  background: radial-gradient(closest-side, rgba(38, 185, 154, 0.28), transparent);
+  background: radial-gradient(closest-side, rgba(118, 167, 254, 0.28), transparent);
   animation: aurora3 19s ease-in-out infinite alternate;
 }
 @keyframes aurora1 { to { transform: rotate(-25deg) translate(-7vw, 4vh) scale(1.1); } }
@@ -298,7 +315,7 @@ button { font: inherit; color: inherit; }
 
 .hero__mesh { position: absolute; inset: 0; z-index: -1; background-repeat: repeat; pointer-events: none; }
 .hero__mesh--base {
-  opacity: 0.12;
+  opacity: 0.2;
   -webkit-mask-image: radial-gradient(75% 70% at 60% 45%, #000 0%, transparent 75%);
   mask-image: radial-gradient(75% 70% at 60% 45%, #000 0%, transparent 75%);
 }
@@ -311,8 +328,8 @@ button { font: inherit; color: inherit; }
 .hero.is-pointer .hero__mesh--spot { opacity: 1; }
 
 .hero__title {
-  position: absolute; left: 50%; top: 45%; z-index: 1;
-  width: min(78vw, 1480px); margin: 0; line-height: 0;
+  position: absolute; left: 50%; top: 50%; z-index: 1;
+  width: min(39vw, 740px); margin: 0; line-height: 0;
   transform: translate(-50%, -50%);
 }
 .hero__title svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -334,7 +351,7 @@ button { font: inherit; color: inherit; }
   color: var(--faint);
 }
 .hero__scroll { display: flex; align-items: center; gap: 12px; }
-.hero__scroll .line { position: relative; width: 56px; height: 1px; overflow: hidden; background: rgba(244, 247, 246, 0.22); }
+.hero__scroll .line { position: relative; width: 56px; height: 1px; overflow: hidden; background: rgba(255, 252, 241, 0.22); }
 .hero__scroll .line::after {
   content: ''; position: absolute; inset: 0; background: var(--jade);
   transform: translateX(-100%);
@@ -344,7 +361,7 @@ button { font: inherit; color: inherit; }
 @media (max-width: 700px) {
   .hero__foot p:first-child, .hero__foot p:last-child { display: none; }
   .hero__foot { justify-content: center; }
-  .hero__title { width: 88vw; top: 40%; }
+  .hero__title { width: 72vw; top: 46%; }
 }
 
 /* =====================================================================
@@ -360,11 +377,11 @@ button { font: inherit; color: inherit; }
 .manifesto__inner { position: relative; z-index: 3; max-width: min(62vw, 1080px); }
 .manifesto__title {
   margin: 0 0 44px;
-  font-size: clamp(44px, 6.6vw, 124px); font-weight: 800; line-height: 0.98; letter-spacing: -0.045em;
+  font-size: clamp(38px, 4.8vw, 92px); font-weight: 600; line-height: 1; letter-spacing: -0.03em;
   text-wrap: balance;
 }
 .manifesto__title .w { opacity: 0.13; }
-.manifesto__title .w.jade { color: var(--jade); }
+.manifesto__title .w.jade { color: var(--areia); font-family: var(--mono); font-style: italic; font-weight: 600; letter-spacing: -0.04em; }
 .manifesto__body {
   max-width: 34em; margin: 0 0 18px;
   font-size: clamp(18px, 1.45vw, 23px); line-height: 1.55; color: var(--muted);
@@ -372,8 +389,8 @@ button { font: inherit; color: inherit; }
 .markets { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 36px 0 0; padding: 0; }
 .markets li {
   padding: 12px 20px; border-radius: 999px;
-  border: 1px solid rgba(244, 247, 246, 0.18);
-  font-size: 15px; font-weight: 500; color: rgba(244, 247, 246, 0.9);
+  border: 1px solid rgba(255, 252, 241, 0.18);
+  font-size: 15px; font-weight: 500; color: rgba(255, 252, 241, 0.9);
 }
 @media (max-width: 900px) {
   .manifesto__inner { max-width: 100%; }
@@ -392,11 +409,11 @@ button { font: inherit; color: inherit; }
   /* tema escuro (padrão) */
   --bg: var(--ink);
   --fg: var(--off);
-  --fg-muted: rgba(244, 247, 246, 0.66);
-  --fg-faint: rgba(244, 247, 246, 0.52); /* 5,1:1 no preto suave e 4,6:1 no grafite */
-  --rule: rgba(244, 247, 246, 0.1);
+  --fg-muted: rgba(255, 252, 241, 0.66);
+  --fg-faint: rgba(255, 252, 241, 0.52); /* 5,1:1 no Fundo e 4,6:1 no Abissal */
+  --rule: rgba(255, 252, 241, 0.1);
   --surface: var(--graf);
-  --surface-2: #1b201e;
+  --surface-2: #0b2b4d;
   --accent: var(--jade);       /* grafismos, traços, preenchimentos */
   --accent-text: var(--jade);  /* texto de destaque (precisa de contraste) */
   position: relative; z-index: 3;
@@ -406,22 +423,22 @@ button { font: inherit; color: inherit; }
 .sec[data-theme='light'] {
   --bg: var(--off);
   --fg: var(--ink);
-  --fg-muted: rgba(20, 23, 22, 0.72);
-  --fg-faint: rgba(20, 23, 22, 0.64); /* 5,4:1 */
-  --rule: rgba(20, 23, 22, 0.12);
+  --fg-muted: rgba(0, 9, 20, 0.72);
+  --fg-faint: rgba(0, 9, 20, 0.64); /* 5,4:1 */
+  --rule: rgba(0, 9, 20, 0.12);
   --surface: #ffffff;
-  --surface-2: #e8eeeb;
-  --accent: var(--jade);
-  --accent-text: var(--ink); /* jade sobre branco suave = 2,3:1: nunca em texto */
+  --surface-2: #eef2fb;
+  --accent: var(--indigo);
+  --accent-text: var(--indigo);
 }
 .sec[data-theme='jade'] {
   --bg: var(--jade);
   --fg: var(--ink);
-  --fg-muted: rgba(20, 23, 22, 0.8);
-  --fg-faint: rgba(20, 23, 22, 0.8); /* 5,2:1 sobre o verde jade */
-  --rule: rgba(20, 23, 22, 0.18);
-  --surface: rgba(20, 23, 22, 0.08);
-  --surface-2: rgba(20, 23, 22, 0.14);
+  --fg-muted: rgba(0, 9, 20, 0.8);
+  --fg-faint: rgba(0, 9, 20, 0.8); /* 5,2:1 sobre o Céu */
+  --rule: rgba(0, 9, 20, 0.18);
+  --surface: rgba(0, 9, 20, 0.08);
+  --surface-2: rgba(0, 9, 20, 0.14);
   --accent: var(--ink);
   --accent-text: var(--ink);
 }
@@ -442,20 +459,25 @@ button { font: inherit; color: inherit; }
 }
 .eyebrow {
   margin: 0 0 28px;
-  font-size: 13px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
-  color: var(--accent-text, var(--jade));
+  font-family: var(--mono); font-style: italic; font-size: 13px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--areia);
 }
-.sec[data-theme='light'] .eyebrow { color: rgba(20, 23, 22, 0.66); }
-.sec[data-theme='jade'] .eyebrow { color: rgba(20, 23, 22, 0.82); }
+.sec[data-theme='light'] .eyebrow { color: var(--indigo); }
+.sec[data-theme='jade'] .eyebrow { color: var(--indigo); }
 /* a seleção de texto acompanha o tema: verde sobre verde sumia */
 .sec[data-theme='jade'] ::selection { background: var(--ink); color: var(--off); }
 .sec__title {
   margin: 0;
-  font-size: var(--fs-title); font-weight: 800; line-height: 1; letter-spacing: -0.04em;
+  font-size: var(--fs-title); font-weight: 600; line-height: 1; letter-spacing: -0.03em;
   text-wrap: balance;
 }
 .sec__title--s { font-size: var(--fs-title-s); line-height: 1.04; letter-spacing: -0.03em; }
-.sec__title em { font-style: normal; color: var(--accent-text); }
+.sec__title em, .mono-em {
+  font-family: var(--mono); font-style: italic; font-weight: 600; letter-spacing: -0.04em;
+  color: var(--accent-text);
+}
+.sec[data-theme='light'] .sec__title em, .sec[data-theme='light'] .mono-em { color: var(--ceu-claro); }
+.sec[data-theme='jade'] .sec__title em { color: var(--indigo); }
 .sec__lead {
   max-width: 36em;
   font-size: var(--fs-lead); line-height: 1.55; color: var(--fg-muted);
@@ -464,7 +486,7 @@ button { font: inherit; color: inherit; }
 
 /* Rótulo pequeno em caixa alta (legendas, nomes de campo) */
 .label {
-  font-size: var(--fs-label); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  font-family: var(--mono); font-style: italic; font-size: var(--fs-label); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--fg-faint);
 }
 
@@ -478,7 +500,7 @@ button { font: inherit; color: inherit; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 44px; padding: 14px 24px; border: 0; border-radius: 999px; cursor: pointer;
-  font-size: 15px; font-weight: 700; line-height: 1; text-decoration: none; white-space: nowrap;
+  font-size: 15px; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap;
   background: var(--jade); color: var(--ink);
   transition: transform 0.25s var(--ease-out), background-color 0.25s, color 0.25s, border-color 0.25s;
 }
@@ -519,3 +541,30 @@ button { font: inherit; color: inherit; }
   .grain, .aurora i, .hero__scroll .line::after { animation: none; }
   .btn, .nav__cta { transition: none; }
 }
+
+/* =====================================================================
+   Texturas do Figma: luz em vidro nos fundos escuros, cáusticas nos claros.
+   Um pattern por seção, sempre num canto e apagado: nunca disputa com o conteúdo.
+   ===================================================================== */
+.sec { isolation: isolate; }
+.sec[data-theme='light']::before,
+.sec[data-theme='dark']:not(#elementos):not(#oceano):not(#arquetipo):not(.relevo):not(.aplicacoes):not(#fecho)::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+}
+.sec[data-theme='light']::before {
+  top: 0; right: 0; width: min(60vw, 900px); height: min(70vh, 760px);
+  background: var(--tx-caus) 0 0 / 520px auto repeat;
+  opacity: 0.16;
+  -webkit-mask: radial-gradient(80% 80% at 100% 0%, #000 10%, transparent 72%); mask: radial-gradient(80% 80% at 100% 0%, #000 10%, transparent 72%);
+  animation: tx-caus 60s linear infinite;
+}
+.sec[data-theme='dark']:not(#elementos):not(#oceano):not(#arquetipo):not(.relevo):not(.aplicacoes):not(#fecho)::before {
+  top: 0; right: 0; width: min(46vw, 760px); height: min(80vh, 820px);
+  background: var(--tx-luz) 80% 50% / cover no-repeat;
+  opacity: 0.22;
+  -webkit-mask: radial-gradient(75% 75% at 100% 10%, #000 5%, transparent 70%); mask: radial-gradient(75% 75% at 100% 10%, #000 5%, transparent 70%);
+  animation: tx-luz 12s ease-in-out infinite alternate;
+}
+@keyframes tx-caus { to { background-position: -520px -494px; } }
+@keyframes tx-luz { from { opacity: 0.14; background-position: 70% 50%; } to { opacity: 0.26; background-position: 90% 50%; } }
+@media (prefers-reduced-motion: reduce) { .sec::before { animation: none !important; } }

@@ -15,7 +15,7 @@ const lineLength = (g) => Math.hypot(g.x2 - g.x1, g.y2 - g.y1);
 
 // Colchete que marca a abertura do topo: vai de uma borda do eixo central à outra, um pouco
 // acima do símbolo. As bordas vêm das guias do eixo, não são redigitadas.
-const BRACKET = { x1: guideById['v-eixo-esq'].x1, x2: guideById['v-eixo-dir'].x1, top: -38, foot: -16 };
+const BRACKET = { x1: 56, x2: 96, top: -24, foot: -10 }; // colchete sobre a crista
 const bracketLength = (BRACKET.foot - BRACKET.top) * 2 + (BRACKET.x2 - BRACKET.x1);
 
 const guidesSVG = GUIDES.map((g) =>
@@ -78,15 +78,15 @@ export default {
   <div class="simbolo__stage">
     <div class="sec__inner simbolo__grid">
       <header class="sec__head simbolo__head" data-reveal="stagger">
-        <p class="eyebrow">02 · Símbolo</p>
-        <h2 class="sec__title simbolo__title" id="simbolo-title"><span>Três ideias,</span> <span>um só símbolo.</span></h2>
+        <p class="eyebrow">03 · Marca</p>
+        <h2 class="sec__title simbolo__title" id="simbolo-title"><span>Uma onda,</span> <span>três ideias.</span></h2>
         <p class="sec__lead simbolo__lead">${TEXTS.conceito}</p>
       </header>
 
       <div class="simbolo__draw">
         <div class="simbolo__figure">
           <span class="simbolo__glow" aria-hidden="true"></span>
-          <svg class="simbolo__svg" viewBox="${STAGE.x} ${STAGE.y} ${STAGE.w} ${STAGE.h}" role="img" aria-label="Símbolo da Bullai sobre a grade de construção: uma coluna clássica dentro de um escudo hexagonal aberto no topo.">
+          <svg class="simbolo__svg" viewBox="${STAGE.x} ${STAGE.y} ${STAGE.w} ${STAGE.h}" role="img" aria-label="Símbolo da Blue Ocean sobre a grade de construção: uma onda em duas camadas.">
             <g class="simbolo__guides">${guidesSVG}</g>
             <g class="simbolo__parts">${partsSVG}</g>
             <g class="simbolo__marks">${marksSVG}</g>
@@ -239,9 +239,8 @@ export default {
 
       // 2. contorno em jade, peça por peça: escudo, capitel, fuste
       const part = (id) => parts.filter((p) => p.dataset.part.startsWith(id));
-      tl.to(part('escudo'), { strokeDashoffset: 0, duration: 0.36, stagger: 0.02 }, T.contorno)
-        .to(part('capitel'), { strokeDashoffset: 0, duration: 0.12, stagger: 0.05 }, T.contorno + 0.24)
-        .to(part('fuste'), { strokeDashoffset: 0, duration: 0.13 }, T.contorno + 0.35);
+      tl.to(part('onda-2'), { strokeDashoffset: 0, duration: 0.42 }, T.contorno)
+        .to(part('onda-1'), { strokeDashoffset: 0, duration: 0.3 }, T.contorno + 0.12);
 
       // 3. preenche, o contorno some e as guias recuam
       tl.to(parts, { fillOpacity: 1, duration: 0.15, stagger: 0.012, ease: 'power1.inOut' }, T.preenche)

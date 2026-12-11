@@ -92,7 +92,7 @@
 }
 .simbolo__idea-title {
   margin: 0;
-  font-size: var(--simbolo-idea-fs); font-weight: 700; line-height: var(--simbolo-idea-lh); letter-spacing: -0.015em;
+  font-size: var(--simbolo-idea-fs); font-weight: 600; line-height: var(--simbolo-idea-lh); letter-spacing: -0.015em;
 }
 .simbolo__idea-text {
   margin-top: var(--s-2); max-width: 36em;

@@ -8,9 +8,9 @@ import { $, $$, clamp } from '../../lib/ui.js';
 
 /* ---------- Medidas do manual ---------- */
 
-// Caixa do "u" no desenho do logotipo (unidades do viewBox do logotipo, 1217×425).
-// A altura dela é a medida x: 305,4 unidades, ou 44,65% da altura da assinatura.
-const U = { left: 332.5, top: 118.776, bottom: 424.201 };
+// Medida x = metade da altura da assinatura (233 / 2), marcada sobre a primeira linha do
+// wordmark ("BLUE"): coordenadas relativas ao início do wordmark.
+const U = { left: 0, top: 0, bottom: LOCKUP.h / 2 };
 const X = U.bottom - U.top;
 // Área protegida = a assinatura mais x de cada lado.
 const ZONE = { w: LOCKUP.w + 2 * X, h: LOCKUP.h + 2 * X };
@@ -20,7 +20,7 @@ const ZONE = { w: LOCKUP.w + 2 * X, h: LOCKUP.h + 2 * X };
 const SIZE = { min: 35, max: 100, start: 72, startPx: 210 };
 // O palco nunca mostra a assinatura abaixo do mínimo que o próprio manual define.
 const MIN_LOGO_PX = MIN_SIZES.find((m) => m.id === 'logo').px;
-// O "x" minúsculo da Manrope Bold em relação ao corpo (altura e largura da letra):
+// O "x" minúsculo da Inter Bold em relação ao corpo (altura e largura da letra):
 // centra a legenda pela forma, não pela caixa de texto.
 const X_GLYPH = { h: 0.54, w: 0.554 };
 // Tracejado da área protegida, em px da tela (não escala com a marca): traço, intervalo e espessura.
@@ -29,7 +29,7 @@ const DASH = { on: 7, gap: 6, width: 1.5 };
 /* ---------- Bloco 1: palco ---------- */
 
 const stageSVG = `
-<svg class="regras__svg" role="img" aria-label="Assinatura Bullai dentro da área de proteção: uma margem de medida x em cada lado. A medida x é a altura da letra u do logotipo.">
+<svg class="regras__svg" role="img" aria-label="Assinatura Blue Ocean dentro da área de proteção: uma margem de medida x em cada lado. A medida x é metade da altura da assinatura.">
   <defs>
     <mask id="regras-zone-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
       <path class="regras__zone-reveal"/>
@@ -85,7 +85,7 @@ function minCard(m) {
 // A camada some quando o card mostra o uso correto.
 function gradientLockupSVG() {
   const letters = WORDMARK_LETTERS.map((l) => `<path d="${l.d}"/>`).join('');
-  const layer = `<defs><linearGradient id="regras-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${WORDMARK_W}" y2="0"><stop offset="0" stop-color="${HEX.off}"/><stop offset="0.45" style="stop-color:var(--jade-light)"/><stop offset="1" stop-color="${HEX.jade}"/></linearGradient></defs><g class="regras__no-grad" fill="url(#regras-grad)" transform="translate(${LOCKUP.wordmarkX} ${LOCKUP.wordmarkY})">${letters}</g>`;
+  const layer = `<defs><linearGradient id="regras-grad" gradientUnits="userSpaceOnUse" x1="${LOCKUP.wordmarkX}" y1="0" x2="${LOCKUP.w}" y2="0"><stop offset="0" stop-color="${HEX.off}"/><stop offset="0.45" style="stop-color:var(--jade-light)"/><stop offset="1" stop-color="${HEX.jade}"/></linearGradient></defs><g class="regras__no-grad" fill="url(#regras-grad)">${letters}</g>`;
   return lockupSVG().replace('</svg>', `${layer}</svg>`);
 }
 
@@ -346,18 +346,18 @@ function wireMisuses(root) {
 export default {
   id: 'regras',
   html: `
-<section class="sec regras" id="regras" data-theme="dark" aria-labelledby="regras-title" style="--regras-min-logo:${MIN_LOGO_PX}px;--regras-word-x:${LOCKUP.wordmarkX}px;--regras-word-y:${LOCKUP.wordmarkY}px;--regras-swap-x:${LOCKUP.w - SYMBOL_W}px">
+<section class="sec regras" id="regras" data-theme="dark" aria-labelledby="regras-title" style="--regras-min-logo:${MIN_LOGO_PX}px;--regras-word-x:0px;--regras-word-y:0px;--regras-swap-x:${LOCKUP.w - SYMBOL_W}px">
   <div class="sec__inner">
     <header class="sec__head sec__head--split">
       <p class="eyebrow" data-reveal>Regras de uso</p>
       <h2 class="sec__title" id="regras-title" data-reveal>Espaço para respirar.</h2>
-      <p class="sec__lead regras__copy" data-reveal data-reveal-delay="0.1">Nenhum elemento pode invadir a área ao redor da marca. A medida <span class="regras__x">x</span> equivale à altura do “u” do logotipo e acompanha a marca em qualquer tamanho.</p>
+      <p class="sec__lead regras__copy" data-reveal data-reveal-delay="0.1">Nenhum elemento pode invadir a área ao redor da marca. A medida <span class="regras__x">x</span> equivale à metade da altura da assinatura e acompanha a marca em qualquer tamanho.</p>
     </header>
 
     <div class="regras__stage card" data-reveal>
       <div class="regras__canvas">
         <h3 class="label regras__tag">Área de proteção</h3>
-        <p class="regras__key"><span class="regras__x">x</span> = altura do “u”</p>
+        <p class="regras__key"><span class="regras__x">x</span> = metade da altura</p>
         ${stageSVG}
       </div>
       <div class="regras__panel">

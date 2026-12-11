@@ -6,15 +6,16 @@ import { Apresentacao } from "@/components/Apresentacao";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Bullai · Manual de Marca" },
+      { title: "Blue Ocean · Manual de identidade 2027" },
       {
         name: "description",
-        content: "Manual de marca da Bullai: símbolo, logotipo, cores, tipografia e aplicações.",
+        content:
+          "Manual de identidade visual da Blue Ocean 2027: estratégia, marca, cores, tipografia, elementos e aplicações.",
       },
-      { property: "og:title", content: "Bullai · Manual de Marca" },
+      { property: "og:title", content: "Blue Ocean · Manual de identidade 2027" },
       {
         property: "og:description",
-        content: "Símbolo, logotipo, cores, tipografia e aplicações da marca Bullai.",
+        content: "Estratégia, dados e luz para crescer onde ninguém mais está.",
       },
     ],
   }),

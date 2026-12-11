@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import corpo from "@/apresentacao/corpo.html?raw";
 
 /**
- * Manual de marca da Bullai (site de rolagem animada).
+ * Manual de identidade da Blue Ocean 2027 (site de rolagem animada).
  *
  * A apresentação é JavaScript puro em src/apresentacao/ (GSAP, Lenis e Three.js):
  * esta casca só coloca a marcação na página e liga o main.js, que monta os capítulos.
@@ -22,7 +22,8 @@ export function Apresentacao() {
       if (cancelado || !el || el.childElementCount > 0) return;
       el.innerHTML = corpo
         .replace("{{INTRO_SYMBOL}}", logo.introSymbolSVG())
-        .replace("{{HERO_WORDMARK}}", logo.heroWordmarkSVG())
+        .replace("{{HERO_WORDMARK}}", logo.heroLinesSVG())
+        .replace("{{ONDA}}", logo.ondaLinhasSVG())
         .replace("{{NAV_LOGO}}", logo.lockupSVG({ cls: "nav__lockup" }));
       document.body.classList.add("is-loading");
       await import("@/apresentacao/main.js");

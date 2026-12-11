@@ -2,11 +2,9 @@ import './styles.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { createIcon } from './icon3d.js';
-import { wordmarkMaskDataURI } from './logo.js';
 import { SECTIONS } from './sections/index.js';
 import { insertSections, initSections } from './lib/sections.js';
-import { $, $$, toast, copyText, copyWithToast } from './lib/ui.js';
+import { $, $$, toast, copyText, copyWithToast, cssUrl } from './lib/ui.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,6 +14,10 @@ window.scrollTo(0, 0);
 const params = new URLSearchParams(location.search);
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMobile = () => window.matchMedia('(max-width: 900px)').matches;
+
+/* Texturas do Figma usadas no CSS global (caminho relativo, fora do bundle) */
+document.documentElement.style.setProperty('--tx-luz', cssUrl('img/figma/luz-coluna.jpg'));
+document.documentElement.style.setProperty('--tx-caus', cssUrl('img/figma/causticas-claro.png'));
 
 /* ---------- Seções: o HTML entra já no carregamento ---------- */
 insertSections($('main'), SECTIONS);
@@ -37,17 +39,9 @@ if (reduce) { S.float = 0; S.parallax = 0; } // movimento reduzido: sem flutuar 
 window.__icon = S;
 let icon = null;
 let iconTried = false;
-function mountIcon() {
-  if (iconTried) return;
-  iconTried = true;
-  try {
-    icon = createIcon($('.stage'), S);
-  } catch (err) {
-    console.warn('3D indisponível neste navegador:', err);
-    $('.stage')?.remove();
-    document.body.classList.add('no-3d');
-  }
-}
+// O ícone 3D saiu: a marca no hero agora é feita de linhas de luz (src/logo.js).
+document.body.classList.add('no-3d');
+function mountIcon() {}
 
 const POSE_KEYS = ['vx', 'vy', 'size', 'rx', 'ry', 'rz', 'spin', 'glow'];
 const HERO_POSE = { vx: 0.745, vy: 0.75, size: 0.27, rx: 0.2, ry: -0.52, rz: 0.07, spin: 0, glow: 0.6 };
@@ -55,59 +49,54 @@ const HERO_POSE_M = { vx: 0.5, vy: 0.7, size: 0.2, rx: 0.18, ry: -0.4, rz: 0.05,
 const MANIFESTO_POSE = { vx: 0.79, vy: 0.5, size: 0.34, rx: 0.06, ry: 0.3, rz: -0.04, spin: Math.PI * 2, glow: 0.75 };
 const heroPose = () => (isMobile() ? HERO_POSE_M : HERO_POSE);
 
-/* ---------- Malha hexagonal (vem do escudo) ---------- */
-function hexTile(r, stroke, width) {
-  const w = Math.sqrt(3) * r;
-  const h = 3 * r;
-  const hex = (cx, cy) => {
-    let d = '';
-    for (let i = 0; i < 6; i++) {
-      const a = (Math.PI / 180) * (60 * i - 90);
-      d += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(2) + ' ' + (cy + r * Math.sin(a)).toFixed(2);
-    }
-    return d + 'Z';
-  };
-  const d = [hex(w / 2, r), hex(0, 2.5 * r), hex(w, 2.5 * r), hex(0, -0.5 * r), hex(w, -0.5 * r)].join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w.toFixed(2)}" height="${h}" viewBox="0 0 ${w.toFixed(2)} ${h}"><path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}"/></svg>`;
-  return { image: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, size: `${w.toFixed(2)}px ${h}px` };
-}
+/* ---------- Vídeo do mar ao fundo: some sem erro se o arquivo não existir ---------- */
 {
-  const base = hexTile(34, 'rgba(244,247,246,0.55)', 1);
-  const spot = hexTile(34, '#26B99A', 1.25);
-  const b = $('.hero__mesh--base');
-  const s = $('.hero__mesh--spot');
-  b.style.backgroundImage = base.image; b.style.backgroundSize = base.size;
-  s.style.backgroundImage = spot.image; s.style.backgroundSize = spot.size;
-  const hero = $('.hero');
-  hero.addEventListener('pointermove', (e) => {
-    const r = hero.getBoundingClientRect();
-    hero.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    hero.style.setProperty('--my', `${e.clientY - r.top}px`);
-    hero.classList.add('is-pointer');
-  });
-  hero.addEventListener('pointerleave', () => hero.classList.remove('is-pointer'));
-}
-
-/* ---------- Luz que passa no logotipo ---------- */
-$('.hero__sheen').style.setProperty('--wm-mask', wordmarkMaskDataURI());
-function startSheen() {
-  if (reduce) return;
-  gsap.fromTo('.hero__sheen',
-    { backgroundPosition: '130% 0', opacity: 0.5 },
-    { backgroundPosition: '-30% 0', duration: 2.6, ease: 'power2.inOut', repeat: -1, repeatDelay: 5 });
+  const v = $('.hero__video');
+  const src = v?.querySelector('source');
+  const fail = () => v.classList.add('is-off');
+  src?.addEventListener('error', fail);
+  v?.addEventListener('error', fail);
+  v?.addEventListener('playing', () => v.classList.add('is-on'));
+  if (v) {
+    v.muted = true;
+    const tocar = () => v.play?.().catch(() => {});
+    tocar();
+    v.addEventListener('canplay', tocar, { once: true });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tocar(); });
+    window.addEventListener('pointerdown', tocar, { once: true });
+  }
 }
 
 /* ---------- Entrada do hero ---------- */
+/* A logo nasce de uma linha: a linha se abre, o contorno se desenha a partir dela,
+   o preenchimento em Espuma entra e o traço some. Tudo em 1,9 s. */
+const hlPaths = Array.from(document.querySelectorAll('.hl path'));
+for (const p of hlPaths) {
+  const len = p.getTotalLength();
+  p.style.strokeDasharray = `${len} ${len}`;
+}
+function logoIn() {
+  const tl = gsap.timeline();
+  tl.set(hlPaths, { strokeDashoffset: (i, el) => el.getTotalLength(), fillOpacity: 0, strokeOpacity: 1 })
+    .set('.wm-div', { scaleY: 0.006, transformOrigin: '50% 50%' })
+    .fromTo('.hl-linha', { scaleX: 0, opacity: 1, transformOrigin: '50% 50%' }, { scaleX: 1, duration: 0.35, ease: 'power3.out' }, 0)
+    .to(hlPaths, { strokeDashoffset: 0, duration: 0.85, ease: 'power2.inOut', stagger: 0.025 }, 0.25)
+    .to('.hl-linha', { opacity: 0, duration: 0.4, ease: 'power1.out' }, 0.35)
+    .to('.wm-div', { scaleY: 1, duration: 0.6, ease: 'expo.out' }, 0.4)
+    .to(hlPaths, { fillOpacity: 1, duration: 0.5, ease: 'power2.out', stagger: 0.015 }, 1.05)
+    .to(hlPaths, { strokeOpacity: 0, duration: 0.35, ease: 'power1.out' }, 1.55);
+  return tl;
+}
+window.__logoIn = logoIn;
+
 function heroIn() {
   const tl = gsap.timeline();
-  tl.fromTo('.aurora', { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'power2.out' }, 0)
-    .fromTo('.wm-letter', { y: 560 }, { y: 0, duration: 1.4, ease: 'expo.out', stagger: 0.07 }, 0.05)
-    .fromTo('.hero__mesh--base', { opacity: 0 }, { opacity: 0.12, duration: 1.8, ease: 'power1.out' }, 0.5)
+  tl.call(placeOnda, null, 0) // mede de novo na hora em que o hero aparece
+    .fromTo('.aurora', { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'power2.out' }, 0)
+    .fromTo('.hero__video', { opacity: 0 }, { opacity: 1, duration: 2.2, ease: 'power1.out' }, 0)
+    .add(logoIn(), 0.05)
     .fromTo('.nav', { y: -24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, ease: 'power3.out' }, 0.55)
     .fromTo('.hero__foot', { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, ease: 'power3.out' }, 0.85);
-  const pose = heroPose();
-  tl.fromTo(S, { ...pose, size: 0, spin: -Math.PI * 1.25, glow: 0 }, { ...pose, duration: 1.9, ease: 'expo.out' }, 0.3);
-  tl.add(startSheen, 1.7);
   return tl;
 }
 
@@ -121,9 +110,7 @@ function buildIntro() {
     p.style.strokeDashoffset = `${len}`;
   }
   const part = (id) => parts.find((p) => p.dataset.part === id);
-  const halves = [part('escudo-esq'), part('escudo-dir')];
-  const bars = [part('capitel-1'), part('capitel-2')];
-  const shaft = part('fuste');
+  const halves = [part('onda-1'), part('onda-2')];
   const counter = { v: 0 };
   const countEl = $('.intro__count');
 
@@ -132,9 +119,7 @@ function buildIntro() {
     v: 100, duration: 2.7, ease: 'power2.inOut',
     onUpdate: () => { countEl.textContent = String(Math.round(counter.v)).padStart(3, '0'); },
   }, 0)
-    .to(halves, { strokeDashoffset: 0, duration: 1.25, ease: 'power2.inOut', stagger: 0.06 }, 0.1)
-    .to(bars, { strokeDashoffset: 0, duration: 0.7, ease: 'power2.out', stagger: 0.12 }, 0.75)
-    .to(shaft, { strokeDashoffset: 0, duration: 0.75, ease: 'power2.out' }, 1.0)
+    .to(halves, { strokeDashoffset: 0, duration: 1.5, ease: 'power2.inOut', stagger: 0.18 }, 0.1)
     .to(parts, { fillOpacity: 1, duration: 0.55, ease: 'power2.out', stagger: 0.04 }, 1.6)
     .to(parts, { strokeOpacity: 0, duration: 0.45 }, 1.95)
     .to('.intro__glow', { opacity: 1, scale: 1, duration: 1.1, ease: 'power2.out' }, 1.65)
@@ -208,85 +193,64 @@ function buildManifesto(words) {
   });
 }
 
-/* ---------- Ícone 3D ao longo da página ----------
-   Um único controlador decide a pose a partir da posição de rolagem (paradas
-   interpoladas). Evita vários tweens escovados disputando as mesmas propriedades. */
+/* ---------- A onda em linhas desce com a página ----------
+   No topo ela ocupa o lugar do símbolo na assinatura do hero. Com a rolagem, solta da
+   assinatura, cresce e vai para a direita do manifesto, que fica preso; quando o capítulo
+   seguinte chega, ela desce e se apaga. */
 let iconLive = false;
-let iconStops = [];
-const scratch = {};
-
-function poseAt(y) {
-  const st = iconStops;
-  if (!st.length) return null;
-  if (y <= st[0].y) return st[0].p;
-  for (let i = 1; i < st.length; i++) {
-    if (y <= st[i].y) {
-      const a = st[i - 1];
-      const b = st[i];
-      const t = (y - a.y) / Math.max(1, b.y - a.y);
-      const e = t * t * (3 - 2 * t);
-      for (const k of POSE_KEYS) scratch[k] = a.p[k] + (b.p[k] - a.p[k]) * e;
-      return scratch;
-    }
-  }
-  return st[st.length - 1].p;
+// Onde a onda mora no topo: o espaço do símbolo na assinatura do hero (.wm-slot).
+function ondaHome() {
+  const r = $('.wm-slot').getBoundingClientRect();
+  return { x: r.left, y: r.top + (lenis.scroll ?? window.scrollY), w: r.width };
 }
-
-function wireIcon() {
-  const fecho = $('#fecho');
-  const slot = fecho ? $('[data-icon-slot]', fecho) : null;
-  const evolucao = $('#evolucao');
-
-  const stIn = ScrollTrigger.create({ trigger: '.manifesto', start: 'top bottom', end: () => (isMobile() ? 'top 35%' : 'top top') });
-  const stOut = evolucao ? ScrollTrigger.create({ trigger: evolucao, start: 'top 95%', end: 'top 45%' }) : null;
-  const stBack = slot ? ScrollTrigger.create({ trigger: fecho, start: 'top 42%', end: 'bottom bottom' }) : null;
-
-  const fechoPose = () => {
-    const vh = window.innerHeight;
-    const s = slot.getBoundingClientRect();
-    const f = fecho.getBoundingClientRect();
-    const inside = s.top - f.top + s.height / 2; // centro do espaço reservado, dentro da seção
-    const yEnd = vh - f.height + inside;         // com a seção encostada no fim da página
-    return { vx: (s.left + s.width / 2) / window.innerWidth, vy: yEnd / vh, size: s.height / vh, rx: 0.14, ry: -0.42, rz: 0.04, spin: Math.PI * 4, glow: 0.7 };
+// A onda é uma camada fixa: sem isso ela fica no canto de cima, no tamanho natural do SVG.
+// Por isso ela vai para o lugar antes de o hero aparecer (e não só quando a rolagem é
+// liberada, quase 2 s depois). Até lá fica escondida pelo CSS (.onda sem .is-placed).
+function placeOnda() {
+  const onda = $('.onda');
+  if (!onda || !$('.wm-slot')) return;
+  const h = ondaHome();
+  gsap.set(onda, { width: h.w });
+  if ((lenis.scroll ?? window.scrollY) < 2) gsap.set(onda, { x: h.x, y: h.y, scale: 1 });
+  onda.classList.add('is-placed');
+}
+function wireOnda() {
+  const onda = $('.onda');
+  if (!onda || !$('.wm-slot')) return;
+  const home = ondaHome;
+  const place = placeOnda;
+  place();
+  const alvo = () => {
+    const h = home();
+    const vw = window.innerWidth; const vh = window.innerHeight;
+    const w = isMobile() ? vw * 0.7 : Math.min(vw * 0.32, 560);
+    const hgt = w * 233 / 424;
+    const cx = isMobile() ? vw * 0.5 : vw * 0.74;
+    const cy = isMobile() ? vh * 0.3 : vh * 0.52;
+    return { s: w / h.w, x: cx - w / 2, y: cy - hgt / 2 };
   };
-
-  const compute = () => {
-    const hero = heroPose();
-    const man = isMobile() ? { ...HERO_POSE_M, size: 0, glow: 0, spin: Math.PI } : MANIFESTO_POSE;
-    const gone = { ...man, size: 0, glow: 0 };
-    const stops = [{ y: stIn.start, p: hero }, { y: stIn.end, p: man }];
-    if (stOut) stops.push({ y: stOut.start, p: man }, { y: stOut.end, p: gone });
-    if (stBack) {
-      const f = fechoPose();
-      // volta "abrindo de frente": menos de um quarto de volta, sem passar de perfil no meio
-      stops.push({ y: stBack.start, p: { ...f, size: 0, glow: 0, spin: f.spin - Math.PI * 0.45, vy: f.vy + 0.1 } }, { y: stBack.end, p: f });
-    }
-    for (let i = 1; i < stops.length; i++) stops[i].y = Math.max(stops[i].y, stops[i - 1].y + 1);
-    iconStops = stops;
-  };
-  ScrollTrigger.addEventListener('refresh', compute);
-  compute();
-
-  let last = performance.now();
-  gsap.ticker.add(() => {
-    const now = performance.now();
-    const dt = Math.min(0.1, (now - last) / 1000);
-    last = now;
-    if (!iconLive) return;
-    const target = poseAt(lenis.scroll ?? window.scrollY);
-    if (!target) return;
-    const a = reduce ? 1 : 1 - Math.exp(-dt * 6.5);
-    for (const k of POSE_KEYS) S[k] += (target[k] - S[k]) * a;
+  const ida = gsap.timeline({
+    scrollTrigger: { trigger: '.hero', start: 'top top', endTrigger: '.manifesto', end: 'top top', scrub: 1, invalidateOnRefresh: true, onRefresh: place },
   });
+  ida.fromTo(onda, { x: () => home().x, y: () => home().y, scale: 1 }, { x: () => alvo().x, y: () => alvo().y, scale: () => alvo().s, transformOrigin: '0 0', ease: 'power2.inOut', immediateRender: false }, 0)
+    .to(onda, { opacity: isMobile() ? 0.35 : 1, ease: 'none' }, 0);
+  const prox = $('#oceano') || $('#evolucao') || $('.sec');
+  gsap.timeline({ scrollTrigger: { trigger: prox, start: 'top 98%', end: 'top 62%', scrub: 1, invalidateOnRefresh: true } })
+    .to(onda, { y: () => alvo().y + window.innerHeight * 0.45, opacity: 0, ease: 'power1.in' });
+  // respiração lenta dos ecos (a água nunca para)
 }
 
 /* ---------- Menu: tema, link ativo e progresso ---------- */
 // Seção → link do menu que fica aceso. O valor é a âncora do link (o capítulo começa nela):
-// o capítulo 07 Aplicações abre na plataforma (#produto) e segue na rotina e na galeria.
+// o capítulo 07 Aplicações abre na visão geral (#visao) e segue nos trilhos e na rua.
 const NAV_GROUP = {
-  essencia: 'essencia', evolucao: 'essencia', simbolo: 'simbolo', relevo: 'simbolo',
-  logotipo: 'logotipo', regras: 'logotipo', cores: 'cores', tipografia: 'tipografia', elementos: 'elementos',
-  produto: 'produto', rotina: 'produto', aplicacoes: 'produto', kit: 'kit',
+  essencia: 'essencia', oceano: 'essencia', evolucao: 'essencia',
+  plataforma: 'plataforma', metodo: 'plataforma', arquetipo: 'plataforma', publico: 'plataforma', voz: 'plataforma',
+  simbolo: 'simbolo', bordado: 'simbolo', logotipo: 'simbolo', regras: 'simbolo', arquitetura: 'simbolo',
+  cores: 'cores', tipografia: 'tipografia',
+  luz: 'elementos', elementos: 'elementos', fotografia: 'elementos',
+  visao: 'visao', tela: 'visao', redes: 'visao', reuniao: 'visao', rotina: 'visao', espaco: 'visao',
+  kit: 'kit',
 };
 
 // O tema do menu é o da seção que passa por baixo dele; com o menu de tela cheia
@@ -418,7 +382,7 @@ function start() {
   // ordem do documento: abertura, seções, depois os gatilhos globais
   buildOpening();
   initSections(SECTIONS, { gsap, ScrollTrigger, lenis, reduce, toast, copyText, copyWithToast });
-  wireIcon();
+  wireOnda();
   wireNav();
   wireMenu();
   ScrollTrigger.refresh();
@@ -431,6 +395,9 @@ function start() {
 }
 intro.eventCallback('onComplete', start);
 window.addEventListener('load', () => { if (started) ScrollTrigger.refresh(); });
+// Até a rolagem ser liberada nenhum ScrollTrigger cuida da onda: se a janela mudar de
+// tamanho durante a abertura, ela acompanha o símbolo daqui.
+window.addEventListener('resize', () => { if (!started) placeOnda(); });
 
 // Rede de segurança para a hora da reunião: se por qualquer motivo a abertura não
 // chegar ao fim (aba em segundo plano, erro num navegador antigo), a página destrava
@@ -450,11 +417,12 @@ const seek = params.get('seek');
 if (seek !== null) {
   // Modo de inspeção: congela a intro num instante (ex.: ?seek=1.4).
   mountIcon();
+  placeOnda();
   intro.seek(parseFloat(seek) || 0).pause();
   window.__ready = true;
 } else if (reduce || params.has('skip') || location.hash.length > 1) {
   // sem intro, mas ainda assim só depois da fonte: as seções medem texto no init
-  (document.fonts?.ready ?? Promise.resolve()).then(() => { mountIcon(); intro.progress(1); });
+  (document.fonts?.ready ?? Promise.resolve()).then(() => { mountIcon(); placeOnda(); intro.progress(1); logoIn(); });
 } else {
   // Pular a abertura: clique, ou uma tecla de "seguir em frente". Atalhos com Cmd, Ctrl
   // ou Alt não contam (senão entrar em tela cheia com Cmd+Ctrl+F pularia a abertura).
@@ -484,6 +452,7 @@ if (seek !== null) {
     // O 3D é preparado antes, com a tela de abertura parada: assim nenhum quadro da
     // animação engasga. Dois quadros depois o relógio do GSAP já está em dia.
     mountIcon();
+    placeOnda();
     requestAnimationFrame(() => requestAnimationFrame(() => intro.play()));
   }));
 }

@@ -19,11 +19,11 @@
 .fecho__malha { background-repeat: repeat; }
 /* Base: discreta, só em volta do ícone. */
 .fecho__malha--base {
-  opacity: 0.11;
+  opacity: 0.2;
   -webkit-mask-image: radial-gradient(64% 58% at 50% 38%, #000 0%, transparent 74%);
   mask-image: radial-gradient(64% 58% at 50% 38%, #000 0%, transparent 74%);
 }
-/* Foco: a mesma malha em verde jade, acesa ao redor do ponteiro. Fica dentro da mesma
+/* Foco: a mesma malha em Céu, acesa ao redor do ponteiro. Fica dentro da mesma
    região da base, então nunca passa por trás da linha da versão nem do pé (texto
    pequeno); a 70%, a frase branca segue acima de 3:1 onde um traço cruza uma letra. */
 .fecho__foco {
@@ -57,14 +57,14 @@
 /* Luz jade: a única luz da marca, atrás do ícone. */
 .fecho__luz {
   position: absolute; inset: -105%; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(38, 185, 154, 0.3), rgba(38, 185, 154, 0.1) 46%, rgba(38, 185, 154, 0));
+  background: radial-gradient(closest-side, rgba(118, 167, 254, 0.3), rgba(118, 167, 254, 0.1) 46%, rgba(118, 167, 254, 0));
 }
 /* Ícone estático: só aparece quando o navegador não tem WebGL (a casca marca o body).
    Sem o halo do ícone 3D, a luz de trás fica um pouco mais forte. */
 .fecho__fallback { display: none; width: 100%; height: 100%; }
 body.no-3d .fecho__fallback { display: block; }
 body.no-3d .fecho__luz {
-  background: radial-gradient(closest-side, rgba(38, 185, 154, 0.42), rgba(38, 185, 154, 0.13) 46%, rgba(38, 185, 154, 0));
+  background: radial-gradient(closest-side, rgba(118, 167, 254, 0.42), rgba(118, 167, 254, 0.13) 46%, rgba(118, 167, 254, 0));
 }
 
 /* ---------- Frase ---------- */
@@ -140,3 +140,4 @@ body.no-3d .fecho__luz {
   .fecho__malha--foco, .fecho__voltar-selo { transition: none; }
   .fecho__voltar:hover .fecho__voltar-selo svg { animation: none; }
 }
+.fecho__frase em.fecho__areia, .fecho__frase em.fecho__areia span { color: var(--areia); }

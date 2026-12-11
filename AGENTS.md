@@ -31,7 +31,7 @@ use the editor.
 
 ## Manual de marca (src/apresentacao)
 
-A página inicial é o manual de marca da Bullai, em JavaScript puro (GSAP, Lenis, Three.js).
+A página inicial é o manual de identidade da Blue Ocean 2027, em JavaScript puro (GSAP, Lenis, Three.js).
 Leia `src/apresentacao/README.md` antes de mexer. Não converta para componentes React, não tire
 `./src/apresentacao/**` do `sideEffects` do `package.json` e não volte o preflight do Tailwind
 em `src/styles.css`: as três coisas quebram a página publicada.

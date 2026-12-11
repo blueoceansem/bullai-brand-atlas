@@ -5,7 +5,7 @@
    Os logos não dependem dele: ficam parados no centro e só o recorte anda.
    ===================================================================== */
 
-.evolucao__nowrap { white-space: nowrap; } /* "Bull AI" e "16 px" não quebram de linha */
+.evolucao__nowrap { white-space: nowrap; } /* "Blue Ocean" e "16 px" não quebram de linha */
 
 /* ---------- Palco de comparação ---------- */
 .evolucao__stage {
@@ -54,7 +54,7 @@
 }
 
 /* Rótulos nos cantos. O JS apaga cada um antes de o divisor encostar nele. O "Antes" vai em
-   --fg-muted (6,7:1 no grafite): é a etiqueta de uma camada e tem de ler tão bem quanto o "Depois". */
+   --fg-muted (6,7:1 no Abissal): é a etiqueta de uma camada e tem de ler tão bem quanto o "Depois". */
 .evolucao__tag { position: absolute; top: var(--evolucao-inset); line-height: 1; }
 .evolucao__tag--antes { left: var(--evolucao-inset); color: var(--fg-muted); }
 .evolucao__tag--depois { right: var(--evolucao-inset); color: var(--jade); }
@@ -65,7 +65,7 @@
   height: calc(var(--evolucao-h) * var(--evolucao-old-h));
   transform: translateY(calc(var(--evolucao-h) * var(--evolucao-old-dy)));
 }
-.evolucao__logo--novo { height: var(--evolucao-h); }
+.evolucao__logo--novo { height: var(--evolucao-h); color: var(--off); }
 
 /* ---------- Divisor ---------- */
 /* O trilho é o percurso útil; o divisor tem a largura dele, então translateX(p%) = posição. */
@@ -123,7 +123,7 @@
 .evolucao__col-title {
   margin: 0 0 12px;
   /* 22 px do manual; em tela grande acompanha a escala da casa para não encostar no texto de 18 px */
-  font-size: max(22px, var(--fs-h3)); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em;
+  font-size: max(22px, var(--fs-h3)); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em;
 }
 .evolucao__col-text {
   max-width: 32em;

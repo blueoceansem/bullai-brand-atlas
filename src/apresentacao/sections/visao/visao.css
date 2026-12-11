@@ -1,0 +1,30 @@
+/* 07 · Aplicações · Visão geral: a lâmina 29 do Figma, de ponta a ponta da página. */
+.visao__fig { margin: clamp(32px, 6vh, 72px) 0 0; display: grid; gap: 14px; }
+.visao__quadro {
+  --visao-in: 1; --vx: 50%; --vy: 40%;
+  position: relative; overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-l);
+  background: var(--ink-deep);
+  box-shadow: 0 0 0 1px var(--rule);
+  /* recolhida (0) → aberta (1): a lâmina cresce até a largura e as quinas assentam */
+  transform: scale(calc(0.86 + 0.14 * var(--visao-in)));
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+.visao__img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.visao__luz {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(30% 45% at var(--vx) var(--vy), rgba(118, 167, 254, 0.16), transparent 70%);
+  opacity: 0; transition: opacity 0.6s ease;
+}
+.visao__quadro:hover .visao__luz { opacity: 1; }
+.visao__cap { display: flex; justify-content: space-between; gap: 16px; }
+
+@media (max-width: 640px) {
+  .visao__quadro { border-radius: 16px; }
+  .visao__cap .label:last-child { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .visao__quadro { transform: none; }
+}

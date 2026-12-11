@@ -1,249 +1,160 @@
-// HTML da seção "aplicacoes": cabeçalho, os seis painéis e o indicador do trilho.
-// As peças de papelaria são montadas com os vetores reais da marca (src/logo.js).
-import { lockupSVG, symbolSVG, iconSVG } from '../../logo.js';
-import { SITE, HEX, ICON_VERSIONS } from '../../lib/brand.js';
+// HTML dos trilhos de aplicações: cabeçalho, painéis e o indicador do trilho.
+// O capítulo 07 tem um trilho por frente (tela, redes, comercial, espaço e corpo); todos usam
+// o mesmo molde (galeriaHtml) e as mesmas classes .aplicacoes__*. As peças são as lâminas
+// do Figma BO 2027 (exportadas em 2x e recortadas sem o rodapé da lâmina).
+import { SITE } from '../../lib/brand.js';
 
 const two = (n) => String(n).padStart(2, '0');
 
-const img = ({ file, w, h, alt, cls = '', srcset = '', sizes = '' }) =>
-  `<img${cls ? ` class="${cls}"` : ''} src="img/${file}"${srcset ? ` srcset="${srcset}" sizes="${sizes}"` : ''} width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`;
-
-// Fotos de 2400 × 1339 com uma versão de 1400 px ao lado (public/img/<nome>-1400.jpg).
-// `sizes` é a largura com que a foto é DESENHADA (ela cobre a moldura pela altura, então passa
-// da largura da moldura): é o que o navegador usa para escolher entre as duas.
-const foto = ({ name, alt, cls, sizes }) => img({
-  file: `${name}.jpg`, w: 2400, h: 1339, cls, alt, sizes,
-  srcset: `img/${name}-1400.jpg 1400w, img/${name}.jpg 2400w`,
-});
-
-// Selo das fotos de simulação: imagens ilustrativas, geradas com o logo real como referência
-// (README, 7.1). É a legenda da figura, então também chega a quem usa leitor de tela.
-const SELO = '<figcaption class="label aplicacoes__selo">Simulação</figcaption>';
+const img = ({ file, w, h, alt, cls = '' }) =>
+  `<img${cls ? ` class="${cls}"` : ''} src="img/${file}" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`;
 
 /* Ícones de interface: traço de 1,5 px, sem biblioteca. */
 const ICON_LOCK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="7.25" width="9.5" height="6.5" rx="1.6"/><path d="M5.5 7.25V5.4a2.5 2.5 0 0 1 5 0v1.85"/></svg>';
-const ICON_FLIP = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.6 8.4a6.6 6.6 0 0 1 11.7-2.6"/><path d="M16.2 2.6v3.6h-3.6"/><path d="M16.4 11.6a6.6 6.6 0 0 1-11.7 2.6"/><path d="M3.8 17.4v-3.6h3.6"/></svg>';
 
-/* ---------- 01 · Ícone em uso ---------- */
-const SIZES_PECA_INTEIRA = '(max-width: 900px) 130vw, 80vw';
+const fig = (file, w, h, alt, cls = '') => img({ file: `figma/${file}`, w, h, alt, cls: `aplicacoes__fig ${cls}`.trim() });
 
-const pieceIcone = `
-<figure class="aplicacoes__piece aplicacoes__piece--foto">
-  ${foto({
-    name: 'aplicacao-icone-mao', cls: 'aplicacoes__foto', sizes: SIZES_PECA_INTEIRA,
-    alt: 'Mão segurando o ícone da Bullai, iluminado em verde jade, sobre fundo escuro.',
-  })}
+/* Lâmina do Figma: a peça é a própria arte, do tamanho que couber no painel sem distorcer.
+   --ar leva a proporção para o CSS (largura máxima = altura do painel × proporção). */
+const lamina = (file, w, h, alt) => `
+<figure class="aplicacoes__piece aplicacoes__piece--figma aplicacoes__piece--lamina" style="--ar: ${(w / h).toFixed(4)}">
+  ${img({ file, w, h, alt, cls: 'aplicacoes__fig' })}
 </figure>`;
 
-/* ---------- 02 · Site (a plataforma tem a seção "produto") ---------- */
+/* ---------- Peças montadas ---------- */
+const piecePalco = `
+<figure class="aplicacoes__piece aplicacoes__piece--figma aplicacoes__piece--palco">
+  ${fig('telao.jpg', 2752, 1536, 'Telão de evento: Blue Experience 2027, Onde o mercado vira oceano azul, com a luz em vidro em Céu.')}
+</figure>`;
+
 const pieceSite = `
-<div class="aplicacoes__piece aplicacoes__piece--cena aplicacoes__piece--site">
+<div class="aplicacoes__piece aplicacoes__piece--figma aplicacoes__piece--site">
   <div class="aplicacoes__browser">
     <div class="aplicacoes__browser-bar" aria-hidden="true">
       <span class="aplicacoes__browser-dots"><i></i><i></i><i></i></span>
       <span class="aplicacoes__browser-url">${ICON_LOCK}${SITE.url}</span>
     </div>
     <div class="aplicacoes__browser-view">
-      ${img({ file: 'aplicacao-site.jpg', w: 2000, h: 1604, cls: 'aplicacoes__browser-page', alt: 'Página inicial da Bullai em fundo claro com degradê verde jade: logotipo, o título “Due diligence em minutos, não em dias”, botões e um vídeo de apresentação.' })}
-    </div>
-  </div>
-  <div class="aplicacoes__tab">
-    ${img({ file: 'aplicacao-aba-navegador.png', w: 1633, h: 947, alt: 'Aba do navegador com o ícone da Bullai como favicon, ao lado do nome Bullai.' })}
-  </div>
-</div>`;
-
-/* ---------- 03 · Redes sociais ----------
-   Os quatro posts de feed do designer (exportados do Figma, slide "Redes sociais" do deck).
-   `lado` é a posição no leque, simétrica em torno do centro: -1,5 e 1,5 nas pontas,
-   -0,5 e 0,5 no miolo. O post verde jade dos números começa na frente. */
-const POSTS = [
-  { id: 'gestores', file: 'post-gestores.jpg', lado: -1.5, alt: 'Post de fundo escuro com a foto de um executivo sorrindo: “Gestores financeiros e contábeis: certidão manual não escala.” e o botão “Teste grátis por 14 dias”.' },
-  { id: 'numeros', file: 'post-numeros.jpg', lado: -0.5, alt: 'Post verde jade com os números da operação: mais de 120 mil certidões emitidas, mais de 25 mil due diligences concluídas, 200 empresas usando a plataforma e 1.300 portais federais, estaduais e municipais.' },
-  { id: 'produto', file: 'post-produto.jpg', lado: 0.5, alt: 'Post de fundo claro com a foto de um homem usando um tablet: “Automatize a coleta de certidões da sua due diligence.” e o botão “Testar grátis com até 400 certidões”.' },
-  { id: 'fidcs', file: 'post-fidcs.jpg', lado: 1.5, alt: 'Post de fundo escuro com a foto de duas pessoas diante de um notebook: “FIDCs e securitizadoras: automatizem a coleta de certidões da esteira de crédito.” e o botão “Testar na operação”.' },
-];
-const FRONT = 1; // o post dos números começa na frente
-
-const pieceRedes = `
-<div class="aplicacoes__piece aplicacoes__piece--cena aplicacoes__piece--redes">
-  <div class="aplicacoes__fan" role="group" aria-label="Posts de feed da Bullai">
-    ${POSTS.map((p, i) => `
-    <div class="aplicacoes__slot aplicacoes__slot--${p.id}${Math.abs(p.lado) > 1 ? ' aplicacoes__slot--ponta' : ''}${i === FRONT ? ' is-front' : ''}" style="--aplicacoes-lado:${p.lado}">
-      <button type="button" class="aplicacoes__post" aria-pressed="${i === FRONT}">
-        <span class="sr-only">Trazer para a frente: </span>
-        ${img({ file: p.file, w: 1080, h: 1350, alt: p.alt })}
-      </button>
-    </div>`).join('')}
-  </div>
-</div>`;
-
-/* ---------- 04 · Papelaria ----------
-   Nome, cargo, e-mail e telefone são campos de exemplo do manual. */
-// Ícone da assinatura de e-mail: a versão oficial "Verde jade" (quadrado jade, símbolo grafite).
-const ICONE_JADE = ICON_VERSIONS.find((v) => v.id === 'jade');
-
-const piecePapelaria = `
-<div class="aplicacoes__piece aplicacoes__piece--cena aplicacoes__piece--papelaria">
-  <div class="aplicacoes__desk">
-    <div class="aplicacoes__item aplicacoes__item--card">
-      <p class="label aplicacoes__item-label">Cartão de visita<span class="aplicacoes__item-hint">${ICON_FLIP}</span></p>
-      <button type="button" class="aplicacoes__bcard" aria-label="Virar cartão de visita" aria-pressed="false" aria-describedby="aplicacoes-bcard-desc">
-        <span class="aplicacoes__bcard-in">
-          <span class="aplicacoes__face aplicacoes__face--front">
-            ${lockupSVG({ cls: 'aplicacoes__face-logo' })}
-          </span>
-          <span class="aplicacoes__face aplicacoes__face--back">
-            ${symbolSVG({ cls: 'aplicacoes__face-symbol' })}
-            <span class="aplicacoes__face-lines">
-              <span class="aplicacoes__face-name">Nome Sobrenome</span>
-              <span class="aplicacoes__face-role">Cargo</span>
-              <span>nome@${SITE.url}</span>
-              <span>+55 00 00000-0000 · ${SITE.url}</span>
-            </span>
-            <span class="aplicacoes__colunata"><i></i><i></i><i></i></span>
-          </span>
-        </span>
-      </button>
-      <p class="sr-only" id="aplicacoes-bcard-desc">Frente em preto suave com a assinatura principal. Verso em branco suave com o símbolo, Nome Sobrenome, Cargo, nome@${SITE.url}, +55 00 00000-0000 e ${SITE.url}.</p>
-    </div>
-    <div class="aplicacoes__item aplicacoes__item--mail">
-      <p class="label aplicacoes__item-label">Assinatura de e-mail</p>
-      <div class="aplicacoes__sig">
-        <div class="aplicacoes__sig-body" aria-hidden="true"><i></i><i></i></div>
-        <div class="aplicacoes__sig-row">
-          ${iconSVG({ bg: HEX[ICONE_JADE.bg], fg: HEX[ICONE_JADE.fg], cls: 'aplicacoes__sig-icon' })}
-          <span class="aplicacoes__sig-rule"></span>
-          <p class="aplicacoes__sig-lines">
-            <span class="aplicacoes__sig-name">Nome Sobrenome</span>
-            <span>Cargo · Bullai</span>
-            <span>nome@${SITE.url} · ${SITE.url}</span>
-          </p>
-        </div>
-      </div>
+      ${img({ file: 'app-site.jpg', w: 1920, h: 1080, cls: 'aplicacoes__browser-page', alt: 'Site da Blue Ocean em fundo escuro, com a luz em vidro e o título em Espuma.' })}
     </div>
   </div>
 </div>`;
 
-/* ---------- 05 · Impressos ----------
-   Duas fotos de simulação: os cartões são a imagem principal e a pasta entra como um cartão
-   menor por cima do canto, na mesma lógica da aba do navegador no painel 02. */
-const pieceImpressos = `
-<div class="aplicacoes__piece aplicacoes__piece--cena aplicacoes__piece--impressos">
-  <figure class="aplicacoes__quadro aplicacoes__quadro--cartoes">
-    ${foto({
-      name: 'aplicacao-cartoes', cls: 'aplicacoes__foto', sizes: '(max-width: 900px) 120vw, 56vw',
-      alt: 'Cartões de visita em papel preto suave sobre pedra escura: uma pilha e um cartão apoiado nela, com a assinatura principal impressa em verde jade e branco suave.',
-    })}
-    ${SELO}
-  </figure>
-  <figure class="aplicacoes__quadro aplicacoes__quadro--pasta">
-    ${foto({
-      name: 'aplicacao-pasta', cls: 'aplicacoes__quadro-img', sizes: '(max-width: 900px) 100vw, 46vw',
-      alt: 'Pasta institucional preta vista de cima, sobre mesa de madeira, com a assinatura principal no centro da capa e uma caneta ao lado.',
-    })}
-    ${SELO}
-  </figure>
+const pieceFeed = `
+<div class="aplicacoes__piece aplicacoes__piece--figma aplicacoes__piece--redes">
+  <div class="aplicacoes__fones">
+    ${fig('instagram-1.png', 1290, 2790, 'Perfil @blueoceansem no Instagram: grade alternando comunicação, autoridade e entusiasmo.', 'aplicacoes__fone')}
+    ${fig('instagram-2.png', 1290, 2790, 'Segunda proposta de grade do perfil @blueoceansem.', 'aplicacoes__fone')}
+  </div>
 </div>`;
 
-/* ---------- 06 · Sinalização ---------- */
-const pieceSinalizacao = `
-<figure class="aplicacoes__piece aplicacoes__piece--foto aplicacoes__piece--recepcao">
-  ${foto({
-    name: 'aplicacao-recepcao', cls: 'aplicacoes__foto', sizes: SIZES_PECA_INTEIRA,
-    alt: 'Recepção com parede de pedra e balcão preto: a assinatura principal em letra-caixa com luz por trás, o símbolo em verde jade e o nome em branco suave.',
-  })}
-  ${SELO}
-</figure>`;
+const pieceEventos = `
+<div class="aplicacoes__piece aplicacoes__piece--figma aplicacoes__piece--eventos">
+  <div class="aplicacoes__evt">
+    ${fig('evento-backdrop.jpg', 2752, 1536, 'Backdrop 3 × 2 m com a luz em vidro e a assinatura em Espuma.', 'aplicacoes__evt-a')}
+    ${fig('evento-cracha.jpg', 928, 1152, 'Crachá 9 × 13 cm com cáusticas em Céu.', 'aplicacoes__evt-b')}
+    ${fig('evento-rollup.jpg', 928, 1152, 'Roll-up 0,85 × 2 m: Navegue onde ninguém mais está.', 'aplicacoes__evt-b')}
+    ${fig('evento-ecobag.jpg', 928, 1152, 'Ecobag em silk com o símbolo em Índigo.', 'aplicacoes__evt-b')}
+  </div>
+</div>`;
 
-/* ---------- 07 · Eventos ----------
-   Estande em feira do mercado (foto de simulação gerada com o logo real como referência). */
-const pieceEvento = `
-<figure class="aplicacoes__piece aplicacoes__piece--foto aplicacoes__piece--evento">
-  ${foto({
-    name: 'aplicacao-evento', cls: 'aplicacoes__foto', sizes: SIZES_PECA_INTEIRA,
-    alt: 'Estande da Bullai numa feira do mercado financeiro: parede preta com a assinatura principal, o símbolo em verde jade e o nome em branco suave, luz verde vinda de baixo e visitantes passando.',
-  })}
-  ${SELO}
-</figure>`;
+/* Vestuário (Figma · 67): a foto de campanha de pé, o kit e o boné ao lado. */
+const pieceVestuario = `
+<div class="aplicacoes__piece aplicacoes__piece--figma aplicacoes__piece--vestuario">
+  <div class="aplicacoes__vest">
+    ${img({ file: 'mock-vestuario-hero.jpg', w: 928, h: 1152, cls: 'aplicacoes__vest-a', alt: 'Dois modelos de moletom Abissal e camiseta Espuma, com o símbolo pequeno bordado no peito.' })}
+    ${img({ file: 'mock-vestuario-kit.jpg', w: 1200, h: 896, cls: 'aplicacoes__vest-b', alt: 'Kit de vestuário em Abissal e Espuma: camiseta, moletom, boné, garrafa e caderno.' })}
+    ${img({ file: 'mock-bone.jpg', w: 1024, h: 1024, cls: 'aplicacoes__vest-b', alt: 'Boné Abissal com o símbolo bordado em Céu.' })}
+  </div>
+</div>`;
 
-const PANELS = [
-  {
-    id: 'icone',
-    title: 'Ícone em uso',
-    text: 'O símbolo no quadrado arredondado vira o atalho da marca: reconhecível na tela do celular, na aba do navegador e no avatar das redes.',
-    piece: pieceIcone,
+/* ---------- Os trilhos do capítulo 07, na ordem do Figma ---------- */
+export const GRUPOS = {
+  tela: {
+    id: 'tela',
+    eyebrow: 'Digital',
+    title: 'A mesma luz em <em>cada tela.</em>',
+    lead: 'Site, landing page, plataforma e aplicativo: Fundo como base, Céu como luz e o número sempre à vista.',
+    panels: [
+      { id: 'site', title: 'Site', text: 'Na web a marca vive no escuro: Fundo como base, Céu como luz e uma única palavra em Areia por tela.', piece: pieceSite },
+      { id: 'landing', title: 'Landing page', text: 'Uma página, uma promessa: o título com um número, a prova logo abaixo e um formulário de quatro campos para falar com um estrategista.', piece: lamina('apl-landing.jpg', 2400, 1280, 'Landing page de diagnóstico: Seu CAC pode cair. Sem cortar mídia., ao lado do card 3,6× e do formulário Fale com um estrategista.') },
+      { id: 'software', title: 'Software', text: 'A plataforma de resultados segue a escala da marca: Fundo na base, Abissal nos cards e Céu só no dado que importa.', piece: lamina('apl-software.jpg', 2400, 1235, 'Plataforma de resultados em fundo escuro: visão geral com receita, ROAS e CAC, gráfico de receita por investimento e tabela de campanhas.') },
+      { id: 'aplicativo', title: 'Aplicativo', text: 'Abertura escura com a luz em vidro, telas de trabalho em Espuma e os números sempre em destaque.', piece: lamina('apl-aplicativo.jpg', 2400, 1278, 'Três telas do aplicativo: abertura com o símbolo sobre a luz em vidro, painel Bom dia com receita do mês e relatório de ROAS por canal.') },
+    ],
   },
-  {
-    id: 'site',
-    title: 'Site',
-    text: 'Na web a marca trabalha no claro: o verde jade aparece no degradê de fundo e nos botões, e o símbolo assina a navegação.',
-    piece: pieceSite,
-  },
-  {
+  redes: {
     id: 'redes',
-    title: 'Redes sociais',
-    text: 'Uma voz em todo formato: os números da operação, a promessa do produto e a dor de cada público.',
-    piece: pieceRedes,
+    eyebrow: 'Redes sociais',
+    title: 'Mesma luz, <em>mesma voz.</em>',
+    lead: 'Feed, stories e LinkedIn alternam comunicação, autoridade e entusiasmo sem trocar de marca.',
+    panels: [
+      { id: 'perfil', title: 'Instagram', text: 'O perfil abre com o símbolo e uma grade que alterna as três marés. Posts em 4:5, 1080 × 1350.', piece: lamina('apl-instagram-perfil.jpg', 2400, 1260, 'Perfil blueoceansem no Instagram ao lado de dois posts: a citação Mídia sem estratégia é só custo bem distribuído e o card 3,6×.') },
+      { id: 'feed', title: 'Feed', text: 'O feed alterna a maré: comunicação em Espuma e Céu, autoridade em Índigo e Abissal, entusiasmo nos dois.', piece: pieceFeed },
+      { id: 'posts', title: 'Nove posts, três marés', text: 'Arquivos em 1080 × 1350 prontos para editar: três de comunicação, três de autoridade e três de entusiasmo.', piece: lamina('apl-instagram-pecas.jpg', 2400, 1586, 'Nove posts da Blue Ocean em três colunas: comunicação, autoridade e entusiasmo, com os destaques 3 sinais de que seu CAC vai subir, 3,6× e Seu concorrente não é o problema.') },
+      { id: 'stories', title: 'Stories', text: 'Em 1080 × 1920: o convite para a live, a enquete em Céu e o resultado com um número grande.', piece: lamina('apl-stories.jpg', 2400, 1228, 'Três stories: Ao vivo hoje, 19h com retrato; enquete Qual é o seu CAC hoje? em fundo Céu; resultado −32% de CAC.') },
+      { id: 'linkedin', title: 'LinkedIn', text: 'Para quem decide: a capa com a promessa, o símbolo como avatar e posts com um dado só.', piece: lamina('apl-linkedin.jpg', 2400, 1240, 'Página da Blue Ocean no LinkedIn: capa Crescimento previsível para empresas SaaS, avatar com o símbolo e post com o dado 3,6×.') },
+    ],
   },
-  {
-    id: 'papelaria',
-    title: 'Papelaria',
-    text: 'Cartão de visita e assinatura de <span class="aplicacoes__nb">e-mail</span> seguem a mesma lógica: escuro na frente, claro no verso e o verde só onde precisa aparecer.',
-    piece: piecePapelaria,
+  reuniao: {
+    id: 'reuniao',
+    eyebrow: 'Comercial',
+    title: 'A proposta fala <em>como marca.</em>',
+    lead: 'Capa escura com luz em vidro, miolo claro em Espuma e uma ideia por lâmina.',
+    panels: [
+      { id: 'apresentacao', title: 'Apresentação', text: 'Seis lâminas-modelo em 16:9: capa, agenda, divisor, número, citação e gráfico.', piece: lamina('apl-apresentacao.jpg', 2400, 1135, 'Seis lâminas de apresentação: capa Do oceano vermelho ao azul, agenda, divisor Diagnóstico, número 3,6×, citação com retrato e gráfico de receita mensal.') },
+      { id: 'slide', title: 'Slide de dado', text: 'Um número grande, uma frase que explica e o gráfico em escala de azul. Nada mais na lâmina.', piece: lamina('apl-slide-dado.jpg', 2400, 1293, 'Slide em destaque: 3,6× mais faturamento em quatro meses, com o mesmo investimento, e quatro barras em azul crescente.') },
+      { id: 'deck', title: 'Deck comercial', text: 'Na TV da sala, no notebook e impresso em A4 paisagem com wire-o: capa escura, miolo em Espuma.', piece: lamina('apl-deck.jpg', 2328, 1640, 'Deck comercial Crescimento previsível para [Cliente] numa TV de sala de reunião, num notebook e impresso com espiral.') },
+      { id: 'email', title: 'Assinatura de e-mail', text: 'Símbolo em Índigo, nome em Inter, contatos em Plex Mono e uma faixa de campanha que muda por trimestre.', piece: lamina('apl-email.jpg', 2328, 1640, 'Assinatura de e-mail da Blue Ocean no notebook e no celular, com o símbolo em Índigo e a faixa de campanha.') },
+      { id: 'cartao', title: 'Cartão de visita', text: '85 × 55 mm em couché fosco 300 g: luz em vidro na frente, Espuma e Plex Mono no verso.', piece: lamina('apl-cartao.jpg', 2400, 1573, 'Cartão de visita: frente com a luz em vidro e a assinatura, verso em Espuma com nome, cargo e contatos.') },
+    ],
   },
-  {
-    id: 'impressos',
-    title: 'Impressos',
-    text: 'Cartões de visita e pasta institucional em papel preto suave, com a assinatura principal impressa em verde jade e branco suave.',
-    piece: pieceImpressos,
+  espaco: {
+    id: 'espaco',
+    eyebrow: 'Espaço e corpo',
+    title: 'Onde a marca <em>vira lugar.</em>',
+    lead: 'No palco, no evento, na parede e no corpo. O logo uma vez por peça, sempre com área de respiro.',
+    panels: [
+      { id: 'palco', title: 'Palco', text: 'No telão, a luz em vidro abre o evento e a assinatura em Espuma fecha a cena. Uma fonte de luz, sempre com função.', piece: piecePalco },
+      { id: 'eventos', title: 'Eventos', text: 'Luz em vidro no palco, cáusticas nos detalhes. Backdrop, crachá, roll-up e ecobag falam a mesma língua.', piece: pieceEventos },
+      { id: 'cartazes', title: 'Cartazes', text: 'Em 2:3: o retrato com luz de contorno, o símbolo ampliado e cortado pela borda, a frase em Plex Mono.', piece: lamina('apl-cartazes.jpg', 2400, 1133, 'Três cartazes: retrato com Estratégia antes da mídia., símbolo ampliado em Índigo sobre Céu e Navegue onde ninguém mais está. sobre a luz em vidro.') },
+      { id: 'sinalizacao', title: 'Sinalização', text: 'Placas em Abissal e Índigo, texto em Espuma, setas simples. Legível a cinco metros.', piece: lamina('apl-sinalizacao.jpg', 2400, 1200, 'Sinalização interna: placa de direção, placa de sala Oceano Azul, placas Café e 1º Comercial e o diretório vertical dos andares.') },
+      { id: 'vestuario', title: 'Vestuário', text: 'Quem veste, navega junto. Peças em Abissal e Espuma, símbolo pequeno bordado: Céu sobre o escuro, Índigo sobre o claro.', piece: pieceVestuario },
+      { id: 'brindes', title: 'Brindes', text: 'Peças sóbrias: uma cor de base, o símbolo em uma cor e nenhum excesso. Camiseta, ecobag, caderno, caneca e boné.', piece: lamina('apl-brindes.jpg', 2400, 1737, 'Brindes: camiseta Abissal, ecobag Espuma sobre Céu, caderno Índigo, caneca Abissal e boné Índigo, todos com o símbolo.') },
+    ],
   },
-  {
-    id: 'sinalizacao',
-    title: 'Sinalização',
-    text: 'Na recepção, a assinatura principal em <span class="aplicacoes__nb">letra-caixa</span> com luz por trás. O verde jade segue como ponto de luz do ambiente.',
-    piece: pieceSinalizacao,
-  },
-  {
-    id: 'evento',
-    title: 'Eventos',
-    text: 'Nas feiras do mercado, o estande repete a lógica da recepção: fundo escuro, assinatura principal e o verde jade como luz.',
-    piece: pieceEvento,
-  },
-];
+};
 
-const panel = (p, i) => `
-<article class="aplicacoes__panel aplicacoes__panel--${p.id}" aria-labelledby="aplicacoes-${p.id}" data-reveal="stagger">
+const panel = (sid) => (p, i) => `
+<article class="aplicacoes__panel aplicacoes__panel--${p.id}" aria-labelledby="${sid}-${p.id}" data-reveal="stagger">
   <div class="aplicacoes__text">
     <p class="aplicacoes__num">${two(i + 1)}</p>
     <div class="aplicacoes__caption">
-      <h3 class="aplicacoes__title" id="aplicacoes-${p.id}">${p.title}</h3>
+      <h3 class="aplicacoes__title" id="${sid}-${p.id}">${p.title}</h3>
       <p class="sec__text">${p.text}</p>
     </div>
   </div>
   ${p.piece}
 </article>`;
 
-export const PANEL_COUNT = PANELS.length;
-
-export const html = `
-<section class="sec aplicacoes" id="aplicacoes" data-theme="dark" aria-labelledby="aplicacoes-title">
+export const galeriaHtml = ({ id, eyebrow, title, lead, panels }) => `
+<section class="sec aplicacoes" id="${id}" data-theme="dark" aria-labelledby="${id}-title">
   <div class="sec__inner aplicacoes__stage">
     <header class="sec__head sec__head--split aplicacoes__head">
-      <p class="eyebrow" data-reveal>07 · Aplicações</p>
-      <h2 class="sec__title" id="aplicacoes-title" data-reveal>A marca em uso.</h2>
-      <p class="sec__lead" data-reveal data-reveal-delay="0.1">Na tela, nas redes, no papel e no espaço.</p>
+      <p class="eyebrow" data-reveal>${eyebrow}</p>
+      <h2 class="sec__title" id="${id}-title" data-reveal>${title}</h2>
+      <p class="sec__lead" data-reveal data-reveal-delay="0.1">${lead}</p>
     </header>
     <div class="aplicacoes__viewport">
-      <div class="aplicacoes__track">${PANELS.map(panel).join('')}
+      <div class="aplicacoes__track">${panels.map(panel(id)).join('')}
       </div>
     </div>
-    <div class="aplicacoes__hud" aria-hidden="true" style="--aplicacoes-n:${PANELS.length}">
+    <div class="aplicacoes__hud" aria-hidden="true" style="--aplicacoes-n:${panels.length}">
       <p class="aplicacoes__count">
-        <span class="aplicacoes__count-now"><span class="aplicacoes__count-strip">${PANELS.map((_, i) => `<span>${two(i + 1)}</span>`).join('')}</span></span>
+        <span class="aplicacoes__count-now"><span class="aplicacoes__count-strip">${panels.map((_, i) => `<span>${two(i + 1)}</span>`).join('')}</span></span>
         <span>/</span>
-        <span>${two(PANELS.length)}</span>
+        <span>${two(panels.length)}</span>
       </p>
-      <div class="aplicacoes__bar"><span class="aplicacoes__bar-fill"></span>${PANELS.slice(1).map((_, i) => `<i style="--aplicacoes-k:${i + 1}"></i>`).join('')}</div>
+      <div class="aplicacoes__bar"><span class="aplicacoes__bar-fill"></span>${panels.slice(1).map((_, i) => `<i style="--aplicacoes-k:${i + 1}"></i>`).join('')}</div>
     </div>
   </div>
 </section>`;

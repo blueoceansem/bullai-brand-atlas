@@ -1,0 +1,101 @@
+{
+  "marca": "Blue Ocean",
+  "cores": [
+    {
+      "nome": "Fundo",
+      "papel": "A base mais profunda",
+      "hex": "#000914",
+      "rgb": [
+        0,
+        9,
+        20
+      ],
+      "cmyk": [
+        100,
+        85,
+        55,
+        80
+      ]
+    },
+    {
+      "nome": "Abissal",
+      "papel": "Base de tudo",
+      "hex": "#012444",
+      "rgb": [
+        1,
+        36,
+        68
+      ],
+      "cmyk": [
+        100,
+        75,
+        35,
+        45
+      ]
+    },
+    {
+      "nome": "Índigo",
+      "papel": "Profundidade",
+      "hex": "#08176C",
+      "rgb": [
+        8,
+        23,
+        108
+      ],
+      "cmyk": [
+        100,
+        90,
+        10,
+        25
+      ]
+    },
+    {
+      "nome": "Céu",
+      "papel": "Luz e destaque",
+      "hex": "#76A7FE",
+      "rgb": [
+        118,
+        167,
+        254
+      ],
+      "cmyk": [
+        55,
+        30,
+        0,
+        0
+      ]
+    },
+    {
+      "nome": "Espuma",
+      "papel": "Texto e fundo claro",
+      "hex": "#FFFCF1",
+      "rgb": [
+        255,
+        252,
+        241
+      ],
+      "cmyk": [
+        0,
+        1,
+        5,
+        0
+      ]
+    },
+    {
+      "nome": "Areia",
+      "papel": "Palavras-chave (só texto)",
+      "hex": "#F5DFA1",
+      "rgb": [
+        245,
+        223,
+        161
+      ],
+      "cmyk": [
+        3,
+        10,
+        42,
+        0
+      ]
+    }
+  ]
+}

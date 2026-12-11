@@ -3,10 +3,17 @@
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
+// Imagem de fundo passada por variável CSS (--x: url(...)). Um url() relativo dentro de
+// variável é lido a partir da folha de estilo que usa a variável, não da página: com o CSS
+// numa pasta própria (build do Lovable: /assets/) o caminho "img/..." vira 404. O endereço
+// completo, montado a partir da página, funciona em qualquer lugar (inclusive file://).
+export const cssUrl = (path) =>
+  `url('${typeof document === 'undefined' ? path : new URL(path, document.baseURI).href}')`;
+
 let toastEl = null;
 let toastTimer = 0;
 
-// Aviso curto no rodapé da tela (ex.: "#26B99A copiado"). Anunciado a leitores de tela.
+// Aviso curto no rodapé da tela (ex.: "#76A7FE copiado"). Anunciado a leitores de tela.
 export function toast(message, { ms = 1800 } = {}) {
   if (!toastEl) {
     toastEl = document.createElement('div');

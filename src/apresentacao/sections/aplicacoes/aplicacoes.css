@@ -33,7 +33,7 @@
 }
 .aplicacoes__title {
   margin: 0 0 clamp(12px, 1.8vh, 20px);
-  font-size: clamp(28px, 2.6vw, 46px); font-weight: 800; line-height: 1.04; letter-spacing: -0.03em;
+  font-size: clamp(28px, 2.6vw, 46px); font-weight: 600; line-height: 1.04; letter-spacing: -0.03em;
   text-wrap: balance;
 }
 .aplicacoes__caption .sec__text { text-wrap: pretty; }
@@ -248,8 +248,8 @@
 .aplicacoes__face--front {
   display: grid; place-items: center;
   background:
-    radial-gradient(90% 130% at 100% 0%, color-mix(in srgb, var(--jade) 26%, transparent), transparent 62%),
-    var(--ink);
+    radial-gradient(90% 130% at 100% 0%, color-mix(in srgb, var(--jade) 22%, transparent), transparent 62%),
+    var(--graf);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--off) 9%, transparent);
 }
 .aplicacoes__face-logo { width: 46%; height: auto; }
@@ -259,9 +259,9 @@
   padding: 2em;
   background: var(--off); color: var(--ink);
 }
-.aplicacoes__face-symbol { width: auto; height: 2.9em; color: var(--jade); }
+.aplicacoes__face-symbol { width: auto; height: 2.2em; color: var(--indigo); }
 .aplicacoes__face-lines { display: grid; gap: 0.18em; font-size: max(0.82em, min(9px, 1.02em)); color: var(--aplicacoes-ink-soft); }
-.aplicacoes__face-name { font-size: 1.46em; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.aplicacoes__face-name { font-size: 1.46em; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
 .aplicacoes__face-role { margin-bottom: 1em; }
 /* colunata: as três barras do fuste, com a do meio mais alta e vão de meia barra entre elas */
 .aplicacoes__colunata { position: absolute; right: 2em; bottom: 2em; display: flex; align-items: flex-end; gap: 0.36em; }
@@ -287,7 +287,7 @@
   display: grid; align-content: center; gap: 0.14em;
   font-size: max(0.86em, min(9px, 0.98em)); white-space: nowrap; color: var(--aplicacoes-ink-soft);
 }
-.aplicacoes__sig-name { font-size: 1.34em; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.aplicacoes__sig-name { font-size: 1.34em; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
 
 /* Peça estreita ou alta: cartão e assinatura empilham no centro */
 @container (max-aspect-ratio: 5 / 4) {
@@ -439,3 +439,52 @@
 @media (prefers-reduced-motion: reduce) {
   .aplicacoes__bcard-in, .aplicacoes__slot, .aplicacoes__post, .aplicacoes__post::after, .aplicacoes__count-strip { transition: none; }
 }
+
+/* ---------- Peças vindas do Figma: sem moldura, a peça é a própria arte ---------- */
+.aplicacoes__piece--figma { background: none; overflow: visible; display: flex; align-items: center; justify-content: center; container-type: size; }
+.aplicacoes__piece--figma::after, .aplicacoes__piece--figma::before { display: none; }
+.aplicacoes__fig {
+  --aplicacoes-dx: 0px; --aplicacoes-dy: 0px; --aplicacoes-rise: 0%;
+  display: block; max-width: 100%; max-height: 100%; width: auto; height: auto;
+  border-radius: 18px; object-fit: contain;
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 252, 241, 0.06);
+  transform: translate(var(--aplicacoes-dx), calc(var(--aplicacoes-dy) + var(--aplicacoes-rise)));
+}
+.aplicacoes__piece--palco .aplicacoes__fig { width: 100%; height: auto; max-height: 100%; object-fit: contain; }
+.aplicacoes__piece--site .aplicacoes__browser { position: relative; left: auto; top: auto; width: min(100cqw, 160cqh); height: auto; aspect-ratio: 16 / 10.4; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7); }
+
+.aplicacoes__fones { display: flex; gap: 3cqw; height: 100%; align-items: center; justify-content: center; }
+.aplicacoes__fone { height: min(100cqh, 100%); width: auto; max-width: 46cqw; border-radius: 0; box-shadow: none; filter: drop-shadow(0 40px 50px rgba(0, 0, 0, 0.55)); }
+.aplicacoes__fones .aplicacoes__fone:last-child { transform: translate(var(--aplicacoes-dx), calc(var(--aplicacoes-dy) + var(--aplicacoes-rise) + 4cqh)); }
+
+.aplicacoes__evt {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4cqw;
+  width: min(100cqw, 150cqh);
+}
+.aplicacoes__evt-a { grid-column: 1 / -1; width: 100%; aspect-ratio: 1124 / 452; object-fit: cover; border-radius: 14px; }
+.aplicacoes__evt-b { width: 100%; aspect-ratio: 367 / 316; object-fit: cover; border-radius: 14px; }
+
+/* ---------- Lâmina do Figma: a arte inteira, no maior tamanho que cabe no painel ----------
+   Tela larga: a largura sai da altura do painel × proporção (--ar), sem passar da largura.
+   Pilha (celular): a peça assume a proporção da própria arte. */
+.aplicacoes__piece--lamina { aspect-ratio: var(--ar); }
+.aplicacoes__piece--lamina .aplicacoes__fig {
+  width: min(100cqw, calc(100cqh * var(--ar))); height: auto;
+  max-width: none; max-height: none;
+  border-radius: 16px;
+}
+
+/* ---------- Vestuário: a campanha de pé à esquerda, kit e boné empilhados ---------- */
+.aplicacoes__vest {
+  display: grid; grid-template-columns: 4fr 5fr; grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 1.4cqw;
+  width: min(100cqw, calc(100cqh * 1.5)); aspect-ratio: 3 / 2;
+  transform: translate(var(--aplicacoes-dx, 0px), calc(var(--aplicacoes-dy, 0px) + var(--aplicacoes-rise, 0%)));
+}
+.aplicacoes__vest img {
+  display: block; width: 100%; height: 100%; max-width: none; object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(255, 252, 241, 0.06);
+}
+.aplicacoes__vest-a { grid-row: 1 / -1; object-position: 50% 30%; }
+.aplicacoes__piece--vestuario { aspect-ratio: 3 / 2; }

@@ -16,8 +16,8 @@
 .relevo__media::before, .relevo__media::after {
   content: ''; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none;
 }
-.relevo__media::before { top: 0; height: 26%; background: linear-gradient(180deg, var(--ink) 0%, rgba(20, 23, 22, 0) 100%); }
-.relevo__media::after { bottom: 0; height: 34%; background: linear-gradient(0deg, var(--ink) 0%, rgba(20, 23, 22, 0) 100%); }
+.relevo__media::before { top: 0; height: 26%; background: linear-gradient(180deg, var(--ink) 0%, rgba(0, 9, 20, 0) 100%); }
+.relevo__media::after { bottom: 0; height: 34%; background: linear-gradient(0deg, var(--ink) 0%, rgba(0, 9, 20, 0) 100%); }
 
 .relevo__cap {
   position: absolute; left: var(--pad); bottom: clamp(28px, 6vh, 64px); z-index: 2;
@@ -36,4 +36,31 @@
   .relevo__media::before { height: 18%; }
   .relevo__media::after { height: 22%; }
   .relevo__cap { position: static; padding: 18px var(--pad) 0; }
+}
+
+/* Luz viva: três feixes passeiam atrás do vidro canelado; um quarto segue o ponteiro */
+/* (só a variável: a moldura já é absolute e serve de referência para a luz. Um
+   position: relative aqui zerava a altura dela no desktop e a foto sumia.) */
+.relevo__media { --px: 70%; }
+.relevo__luz { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; overflow: hidden; }
+.relevo__luz::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(28% 70% at var(--px) 50%, rgba(118, 167, 254, 0.28), transparent 70%);
+}
+.relevo__luz i {
+  position: absolute; top: -10%; bottom: -10%; width: 30%; left: -30%;
+  background: repeating-linear-gradient(90deg, transparent 0 16px, rgba(118, 167, 254, 0.5) 24px, rgba(191, 213, 255, 0.7) 27px, transparent 38px);
+  -webkit-mask: radial-gradient(50% 55% at 50% 50%, #000, transparent 75%); mask: radial-gradient(50% 55% at 50% 50%, #000, transparent 75%);
+  filter: blur(3px); opacity: 0.6;
+  animation: relevo-luz 16s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+.relevo__luz i:nth-child(2) { width: 20%; opacity: 0.4; animation-duration: 21s; animation-delay: -8s; }
+.relevo__luz i:nth-child(3) { width: 14%; opacity: 0.5; animation-duration: 11s; animation-delay: -4s; animation-direction: alternate-reverse; }
+@keyframes relevo-luz { to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .relevo__luz i { animation: none; } }
+
+/* Bordado (entre páginas): a foto é quadrada; o corte de tela larga desce até o símbolo */
+.relevo--bordado .relevo__img { object-position: 50% 66%; }
+@media (max-width: 900px) {
+  .relevo--bordado .relevo__media { aspect-ratio: 1 / 1; }
 }

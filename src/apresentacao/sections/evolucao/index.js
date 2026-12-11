@@ -1,8 +1,8 @@
 // Seção "evolucao" · Antes e depois.
-// Fecha o capítulo 01 comparando o logo antigo (Bull AI) com o novo (Bullai) num palco com
+// Fecha o capítulo 01 comparando o símbolo antigo da Blue com o de 2027 num palco com
 // divisor arrastável: à esquerda do divisor fica o antes, à direita o depois.
 import './evolucao.css';
-import { lockupSVG, LOCKUP, WORDMARK_H } from '../../logo.js';
+import { symbolSVG } from '../../logo.js';
 import { oldLogoSVG, OLD_LOGO } from '../../lib/old-logo.js';
 import { HEX, MIN_SIZES } from '../../lib/brand.js';
 import { clamp, lerp } from '../../lib/ui.js';
@@ -12,23 +12,14 @@ import { clamp, lerp } from '../../lib/ui.js';
    na mesma linha de base: só o recorte anda. Tudo é expresso em "alturas de símbolo" e vai para
    o CSS como variável: lá, a altura do símbolo é a única medida que muda com a tela. */
 
-// Caixa real do desenho antigo, nas unidades do viewBox dele (medida com getBBox nos vetores
-// de lib/old-logo.js): borda esquerda, topo e base do símbolo, e a linha de base do texto.
-const OLD_INK = { left: 6, top: 14.1, bottom: 86.69, baseline: 73 };
-const OLD_UNIT = 1 / (OLD_INK.bottom - OLD_INK.top); // 1 unidade do antigo, em alturas de símbolo
-
 const minPx = (id) => MIN_SIZES.find((s) => s.id === id).px; // tamanho mínimo digital, do manual
 
+// Os dois símbolos têm a mesma altura (233): ficam do mesmo tamanho e no mesmo centro.
 const FIT = {
-  // altura do SVG antigo (o viewBox dele tem folga em volta do desenho)
-  oldH: OLD_LOGO.h * OLD_UNIT,
-  // sobe o antigo o suficiente para as duas linhas de base coincidirem
-  oldDy: (LOCKUP.wordmarkY + WORDMARK_H - LOCKUP.h / 2) / LOCKUP.h - (OLD_INK.baseline - OLD_LOGO.h / 2) * OLD_UNIT,
-  // do centro até a borda esquerda do desenho antigo (o mais largo dos dois): com isto o CSS
-  // garante que a faixa de repouso, à esquerda do divisor, não mostra nenhum pedaço dele
-  oldHalf: (OLD_LOGO.w / 2 - OLD_INK.left) * OLD_UNIT,
-  // altura de símbolo que deixa o logo novo na largura mínima do manual: daí não passa
-  minH: (minPx('logo') * LOCKUP.h) / LOCKUP.w,
+  oldH: 1,
+  oldDy: 0,
+  oldHalf: OLD_LOGO.w / OLD_LOGO.h / 2,
+  minH: minPx('simbolo') * 2,
 };
 
 /* ---------- Luz atrás do logo novo ----------
@@ -41,7 +32,7 @@ const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 function paintGlow(canvas) {
   const ctx = canvas.getContext('2d');
-  if (!ctx) return; // sem canvas, fica o preto suave da camada
+  if (!ctx) return; // sem canvas, fica o Fundo da camada
   const { w, h, alpha, rx, ry } = GLOW;
   const from = rgb(HEX.ink);
   const to = rgb(HEX.jade);
@@ -77,7 +68,7 @@ const KEY_JUMP = { Home: 0, End: 100 };
 const TAG_FADE = { from: 0.3, to: 0.9 };
 const DRAG_SLOP = 6; // px até um gesto no painel virar arrasto
 
-const valueText = (p) => `${100 - p}% do logo novo`;
+const valueText = (p) => `${100 - p}% do símbolo novo`;
 
 const ICON_ARROWS = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 6.5L3 12l5.5 5.5M15.5 6.5L21 12l-5.5 5.5"/></svg>';
 const ICON_DRAG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4M3 12h18"/></svg>';
@@ -86,9 +77,9 @@ const ICON_DRAG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
 const nowrap = (text) => `<span class="evolucao__nowrap">${text}</span>`;
 
 const POINTS = [
-  { title: 'Mais presença', text: `O símbolo ganhou peso: continua nítido de um outdoor a um favicon de ${nowrap(`${minPx('icone')} px`)}.` },
-  { title: 'Mais personalidade', text: 'Logotipo desenhado sob medida, com cortes retos que conversam com o escudo.' },
-  { title: 'Mais autoridade', text: 'Paleta escura com o verde como ponto de luz: a língua do mercado financeiro.' },
+  { title: 'A mesma onda', text: 'A crista e o movimento continuam: quem conhece a Blue reconhece a marca na hora.' },
+  { title: 'Mais precisão', text: `Curvas redesenhadas com peso uniforme: nítida de um telão a um favicon de ${nowrap(`${minPx('icone')} px`)}.` },
+  { title: 'Um sistema', text: 'Cinco cores com função, três fontes com papel e uma luz própria. A onda continua; o que mudou foi o sistema.' },
 ];
 
 const fitStyle = `--evolucao-old-h:${FIT.oldH.toFixed(4)};--evolucao-old-dy:${FIT.oldDy.toFixed(4)};--evolucao-old-half:${FIT.oldHalf.toFixed(4)};--evolucao-min-h:${FIT.minH.toFixed(2)}px`;
@@ -100,24 +91,24 @@ export default {
   <div class="sec__inner">
     <header class="sec__head">
       <p class="eyebrow" data-reveal>Evolução</p>
-      <h2 class="sec__title" id="evolucao-title" data-reveal>De ${nowrap('Bull AI')} para <em>Bullai.</em></h2>
+      <h2 class="sec__title" id="evolucao-title" data-reveal>A onda continua. <em>O sistema mudou.</em></h2>
     </header>
 
     <div class="evolucao__compare" data-reveal>
-      <div class="evolucao__stage" role="group" aria-label="Antes e depois do logo" style="${fitStyle}">
+      <div class="evolucao__stage" role="group" aria-label="Antes e depois do símbolo" style="${fitStyle}">
         <div class="evolucao__layer evolucao__layer--antes">
-          <p class="label evolucao__tag evolucao__tag--antes">Antes</p>
-          ${oldLogoSVG({ cls: 'evolucao__logo evolucao__logo--antigo', label: 'Logo antigo, Bull AI' })}
+          <p class="label evolucao__tag evolucao__tag--antes">Antes · 2025</p>
+          ${oldLogoSVG({ cls: 'evolucao__logo evolucao__logo--antigo', label: 'Símbolo antigo da Blue Ocean, até 2025' })}
         </div>
         <div class="evolucao__layer evolucao__layer--depois">
           <canvas class="evolucao__glow" width="${GLOW.w}" height="${GLOW.h}" aria-hidden="true"></canvas>
-          <p class="label evolucao__tag evolucao__tag--depois">Depois</p>
-          ${lockupSVG({ cls: 'evolucao__logo evolucao__logo--novo', label: 'Logo novo, Bullai' })}
+          <p class="label evolucao__tag evolucao__tag--depois">Depois · 2027</p>
+          ${symbolSVG({ cls: 'evolucao__logo evolucao__logo--novo', label: 'Símbolo da Blue Ocean, 2027' })}
         </div>
         <div class="evolucao__track">
           <div class="evolucao__divider">
             <span class="evolucao__line"></span>
-            <div class="evolucao__handle" role="slider" tabindex="0" aria-label="Comparar logo antigo e novo" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${START}" aria-valuetext="${valueText(START)}">${ICON_ARROWS}</div>
+            <div class="evolucao__handle" role="slider" tabindex="0" aria-label="Comparar símbolo antigo e novo" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${START}" aria-valuetext="${valueText(START)}">${ICON_ARROWS}</div>
           </div>
         </div>
       </div>

@@ -86,8 +86,8 @@ export default {
   <div class="sec__inner">
     <header class="sec__head sec__head--split">
       <p class="eyebrow" data-reveal>04 · Cores</p>
-      <h2 class="sec__title" id="cores-title" data-reveal>Paleta de cores</h2>
-      <p class="sec__lead" data-reveal data-reveal-delay="0.08">Duas cores primárias carregam a marca: o verde jade, que dá energia, e o preto suave, que dá peso. As secundárias organizam superfícies e dão respiro.</p>
+      <h2 class="sec__title" id="cores-title" data-reveal>Cinco cores. <em>Uma luz.</em></h2>
+      <p class="sec__lead" data-reveal data-reveal-delay="0.08">Cada cor é uma profundidade. Abissal e Índigo dão peso, Céu é a luz que destaca o dado, Espuma é a superfície onde se conversa e Areia é só tipografia: uma palavra por peça.</p>
     </header>
 
     <ul class="cores__paleta" role="list" aria-label="Cores da marca">${COLORS.map(columnHTML).join('')}
@@ -96,7 +96,7 @@ export default {
     <div class="cores__bloco">
       <div class="cores__bloco-head" data-reveal="stagger">
         <h3 class="label cores__rotulo" id="cores-proporcao">Proporção recomendada</h3>
-        <p class="sec__text">A marca é escura por natureza. O verde aparece pouco e por isso chama atenção: reserve-o para o que precisa ser visto primeiro.</p>
+        <p class="sec__text">Quanto mais fundo, mais autoridade. Quanto mais perto da superfície, mais conversa. A paleta é um mergulho, não uma lista.</p>
       </div>
       <div class="cores__prop">
         <div class="cores__barra" aria-hidden="true">${segmentsHTML}</div>

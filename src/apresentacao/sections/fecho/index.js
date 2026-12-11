@@ -5,34 +5,16 @@ import './fecho.css';
 import { iconSVG } from '../../logo.js';
 import { HEX, SITE } from '../../lib/brand.js';
 import { $, $$ } from '../../lib/ui.js';
+import { causticTile } from '../../lib/causticas.js';
 
-// A frase vem de lib/brand.js. O trecho depois da vírgula é o destaque em verde jade.
-const virgula = SITE.tagline.indexOf(',') + 1;
-const ABERTURA = SITE.tagline.slice(0, virgula); // "Due diligence em minutos,"
-const DESTAQUE = SITE.tagline.slice(virgula).trim(); // "não em dias."
+// Frase de fecho: "ninguém mais" é a única palavra em Areia.
+const FRASE = ['Navegue onde', 'ninguém mais', 'está.'];
 
 // Cada palavra fica numa janela própria (a de fora recorta, a de dentro sobe).
 const palavras = (texto) => texto.split(' ').filter(Boolean)
   .map((palavra) => `<span class="fecho__palavra"><span>${palavra}</span></span>`).join(' ');
 
 const SETA_ACIMA = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 13V3.25M4 7.25l4-4 4 4"/></svg>';
-
-// Malha hexagonal (vem do escudo), igual à do hero: mesmo raio e mesmos traços.
-function malhaHexagonal(raio, cor, traco) {
-  const w = Math.sqrt(3) * raio;
-  const h = 3 * raio;
-  const hex = (cx, cy) => {
-    let d = '';
-    for (let i = 0; i < 6; i++) {
-      const a = (Math.PI / 180) * (60 * i - 90);
-      d += `${i ? 'L' : 'M'}${(cx + raio * Math.cos(a)).toFixed(2)} ${(cy + raio * Math.sin(a)).toFixed(2)}`;
-    }
-    return `${d}Z`;
-  };
-  const d = [hex(w / 2, raio), hex(0, 2.5 * raio), hex(w, 2.5 * raio), hex(0, -0.5 * raio), hex(w, -0.5 * raio)].join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w.toFixed(2)}" height="${h}" viewBox="0 0 ${w.toFixed(2)} ${h}"><path d="${d}" fill="none" stroke="${cor}" stroke-width="${traco}"/></svg>`;
-  return { imagem: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, tamanho: `${w.toFixed(2)}px ${h}px` };
-}
 
 export default {
   id: 'fecho',
@@ -45,13 +27,13 @@ export default {
     <div class="fecho__centro">
       <div class="fecho__palco">
         <span class="fecho__luz" aria-hidden="true"></span>
-        <div class="fecho__slot" data-icon-slot aria-hidden="true">${iconSVG({ bg: HEX.jade, fg: HEX.graf, cls: 'fecho__fallback' })}</div>
+        <div class="fecho__slot" data-icon-slot aria-hidden="true">${iconSVG({ bg: HEX.indigo, fg: HEX.off, cls: 'fecho__fallback' })}</div>
       </div>
       <h2 class="sec__title fecho__frase" id="fecho-title">
-        <span class="sr-only">${SITE.tagline}</span>
-        <span aria-hidden="true">${palavras(ABERTURA)} <em>${palavras(DESTAQUE)}</em></span>
+        <span class="sr-only">${FRASE.join(' ')}</span>
+        <span aria-hidden="true">${palavras(FRASE[0])} <em class="fecho__areia">${palavras(FRASE[1])}</em> ${palavras(FRASE[2])}</span>
       </h2>
-      <p class="label fecho__versao"><span>Manual de marca ·</span> <span>${SITE.version} ·</span> <span>${SITE.year}</span></p>
+      <p class="label fecho__versao"><span>Manual de identidade ·</span> <span>${SITE.version} ·</span> <span>${SITE.year}</span></p>
     </div>
 
     <div class="fecho__pe">
@@ -63,14 +45,14 @@ export default {
 </section>`,
 
   init({ root, gsap, ScrollTrigger, reduce }) {
-    /* ---------- Malha: base discreta e, em volta do ponteiro, a mesma malha em verde jade ---------- */
+    /* ---------- Malha: base discreta e, em volta do ponteiro, a mesma malha em Céu ---------- */
     const pintar = (el, malha) => {
-      el.style.backgroundImage = malha.imagem;
-      el.style.backgroundSize = malha.tamanho;
+      el.style.backgroundImage = malha.image;
+      el.style.backgroundSize = malha.size;
     };
     const foco = $('.fecho__malha--foco', root);
-    pintar($('.fecho__malha--base', root), malhaHexagonal(34, 'rgba(244,247,246,0.55)', 1));
-    pintar(foco, malhaHexagonal(34, HEX.jade, 1.25));
+    pintar($('.fecho__malha--base', root), causticTile({ stroke: '#76A7FE', width: 1.1, opacity: 0.9 }));
+    pintar(foco, causticTile({ stroke: '#BFD5FF', width: 1.6 }));
     root.addEventListener('pointermove', (evento) => {
       if (evento.pointerType !== 'mouse') return; // no toque não há ponteiro para seguir
       const caixa = root.getBoundingClientRect();

@@ -1,0 +1,82 @@
+/* 06 · Elementos · Fotografia. A grade é a da lâmina 35 do Figma (1920 px):
+   colunas 660 · 380 · 380 · 404. Linha 1: texto, dois retratos e o palco (alto, duas linhas).
+   Linha 2: o close largo e o time. */
+.fotografia__grade {
+  display: grid;
+  grid-template-columns: 660fr 380fr 380fr 404fr;
+  gap: clamp(12px, 1.2vw, 20px);
+}
+.fotografia__head { grid-column: 1; grid-row: 1; align-self: start; display: grid; gap: 20px; padding-right: clamp(8px, 2vw, 40px); }
+.fotografia__head .eyebrow { margin: 0; }
+.fotografia__head .sec__title { font-size: clamp(32px, 3.4vw, 60px); }
+
+.fotografia__foto { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; outline-offset: 6px; }
+.fotografia__quadro {
+  position: relative; overflow: hidden; flex: 1;
+  border-radius: 20px;
+  background: var(--ink);
+}
+.fotografia__img {
+  position: absolute; inset: 0;
+  display: block; width: 100%; height: 100%; max-width: none; object-fit: cover;
+  will-change: transform;
+  transition: filter 0.5s ease;
+}
+.fotografia__legenda { display: grid; gap: 4px; font-size: var(--fs-small); color: var(--fg-muted); }
+.fotografia__legenda .label { color: var(--indigo); }
+
+.fotografia__foto--matheus { grid-column: 2; grid-row: 1; }
+.fotografia__foto--tonho { grid-column: 3; grid-row: 1; }
+.fotografia__foto--palco { grid-column: 4; grid-row: 1 / span 2; }
+.fotografia__foto--largo { grid-column: 1; grid-row: 2; }
+.fotografia__foto--time { grid-column: 2 / span 2; grid-row: 2; }
+.fotografia__foto--matheus .fotografia__quadro,
+.fotografia__foto--tonho .fotografia__quadro { aspect-ratio: 380 / 520; flex: none; }
+.fotografia__foto--largo .fotografia__quadro,
+.fotografia__foto--time .fotografia__quadro { aspect-ratio: 660 / 496; flex: none; }
+.fotografia__foto--time .fotografia__quadro { aspect-ratio: 776 / 496; }
+.fotografia__foto--matheus .fotografia__img { object-position: 50% 30%; }
+.fotografia__foto--tonho .fotografia__img { object-position: 50% 35%; }
+.fotografia__foto--largo .fotografia__img { object-position: 70% 40%; }
+.fotografia__foto--time .fotografia__img { object-position: 50% 40%; }
+.fotografia__foto--palco .fotografia__img { object-position: 50% 40%; }
+
+/* Sim / Não da lâmina 58 */
+.fotografia__regras { margin: 8px 0 0; display: grid; }
+.fotografia__regra { display: grid; grid-template-columns: 56px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--rule); }
+.fotografia__regra:last-child { border-bottom: 1px solid var(--rule); }
+.fotografia__regra dt { font-family: var(--mono); font-style: italic; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--indigo); }
+.fotografia__regra--nao dt { color: var(--fg-muted); }
+.fotografia__regra dd { margin: 0; font-size: var(--fs-body); color: var(--fg); }
+
+/* Uma foto de cada vez: com o mouse (ou o foco) numa delas, as outras apagam */
+@media (hover: hover) {
+  .fotografia__grade:has(.fotografia__foto:hover) .fotografia__foto:not(:hover) .fotografia__img,
+  .fotografia__grade:has(.fotografia__foto:focus-visible) .fotografia__foto:not(:focus-visible) .fotografia__img {
+    filter: brightness(0.55) saturate(0.7);
+  }
+}
+
+/* Tela média: texto em cima, fotos em grade de três */
+@media (max-width: 1100px) {
+  .fotografia__grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fotografia__head { grid-column: 1 / -1; grid-row: auto; padding: 0 0 clamp(16px, 3vh, 32px); max-width: 44em; }
+  .fotografia__foto--matheus { grid-column: 1; grid-row: auto; }
+  .fotografia__foto--tonho { grid-column: 2; grid-row: auto; }
+  .fotografia__foto--palco { grid-column: 3; grid-row: auto; }
+  .fotografia__foto--palco .fotografia__quadro { aspect-ratio: 380 / 520; flex: none; }
+  .fotografia__foto--largo { grid-column: 1 / span 2; grid-row: auto; }
+  .fotografia__foto--largo .fotografia__quadro { aspect-ratio: 16 / 9; }
+  .fotografia__foto--time { grid-column: 3; grid-row: auto; }
+  .fotografia__foto--time .fotografia__quadro { aspect-ratio: auto; flex: 1; min-height: 200px; }
+}
+/* Celular: duas colunas, o largo e o time de ponta a ponta */
+@media (max-width: 640px) {
+  .fotografia__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fotografia__foto--matheus { grid-column: 1; }
+  .fotografia__foto--tonho { grid-column: 2; }
+  .fotografia__foto--palco { grid-column: 1 / -1; }
+  .fotografia__foto--palco .fotografia__quadro { aspect-ratio: 4 / 5; }
+  .fotografia__foto--largo, .fotografia__foto--time { grid-column: 1 / -1; }
+  .fotografia__foto--time .fotografia__quadro { aspect-ratio: 4 / 3; flex: none; }
+}

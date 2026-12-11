@@ -12,7 +12,7 @@
 
 /* Tema local dos painéis: .label e .btn--ghost passam a usar a cor de texto do painel.
    --suave é quanto do texto sobra nos rótulos, calibrado para dar 4,5:1 ou mais em cada fundo
-   (medido: 7,0 no preto suave, 6,0 no grafite, 5,6 no branco suave e 5,2 no verde jade). */
+   (medido: 7,0 no Fundo, 6,0 no Abissal, 5,6 no Espuma e 5,2 no Céu). */
 .cores__col,
 .cores__par {
   --suave: 62%;
@@ -57,7 +57,7 @@
 .cores__papel { line-height: 1.4; }
 .cores__nome {
   margin-top: 10px;
-  font-size: clamp(30px, 2.5vw, 38px); font-weight: 700; line-height: 1.04; letter-spacing: -0.035em;
+  font-size: clamp(30px, 2.5vw, 38px); font-weight: 600; line-height: 1.04; letter-spacing: -0.035em;
   white-space: nowrap;
 }
 .cores__quebra { display: none; }
@@ -82,7 +82,7 @@
 .cores__base { position: relative; z-index: 2; pointer-events: none; }
 .cores__hex {
   margin-left: -0.04em; /* compensa o respiro à esquerda do "#": alinha com o nome e as linhas abaixo */
-  font-size: clamp(28px, 2.36vw, 36px); font-weight: 700; line-height: 1; letter-spacing: -0.02em;
+  font-size: clamp(28px, 2.36vw, 36px); font-weight: 600; line-height: 1; letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .cores__specs {
@@ -185,7 +185,7 @@
   padding: clamp(16px, 1.5vw, 24px);
   color: var(--t);
 }
-.cores__pct { font-size: clamp(26px, 2.1vw, 32px); font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+.cores__pct { font-size: clamp(26px, 2.1vw, 32px); font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
 /* Caixa de largura fixa enquanto o número conta (ver index.js): os algarismos encostam no "%", que não anda. */
 .cores__num { display: inline-block; text-align: right; }
 .cores__leg-nome { font-size: clamp(13px, 0.84vw, 15px); font-weight: 600; line-height: 1.25; }
@@ -224,7 +224,7 @@
 }
 .cores__par[data-bg='ink'] { box-shadow: inset 0 0 0 1px var(--rule); }
 .cores__aa {
-  font-size: clamp(56px, 5vw, 76px); font-weight: 800; line-height: 0.9; letter-spacing: -0.05em;
+  font-size: clamp(56px, 5vw, 76px); font-weight: 600; line-height: 0.9; letter-spacing: -0.05em;
   color: var(--a);
 }
 .cores__par-nome {
@@ -232,13 +232,13 @@
   font-size: clamp(14px, 0.84vw, 16px); font-weight: 500; line-height: 1.4; color: var(--fg-faint);
 }
 .cores__par-pe { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 8px; }
-.cores__razao { font-size: clamp(26px, 2.1vw, 32px); font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+.cores__razao { font-size: clamp(26px, 2.1vw, 32px); font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
 .cores__selo {
   display: inline-flex; align-items: center; height: 28px; padding: 0 12px;
   border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 45%, transparent);
-  font-size: 12px; font-weight: 700; letter-spacing: 0.08em; white-space: nowrap;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.08em; white-space: nowrap;
 }
-/* Texto sobre o vermelho é sempre --on-red (5,9:1); branco suave daria 2,8:1. */
+/* Texto sobre o vermelho é sempre --on-red (5,9:1); Espuma daria 2,8:1. */
 .cores__selo--erro { background: var(--red); color: var(--on-red); box-shadow: none; font-size: 13px; letter-spacing: 0; }
 @media (max-width: 900px) {
   .cores__pares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -268,7 +268,7 @@
 .cores__pre {
   margin: 0; padding: clamp(20px, 2vw, 32px); /* o mesmo respiro dos cartões de contraste */
   color: var(--fg-muted);
-  /* a regra da marca é só Manrope: sem ligaduras e com um fio de espaço, "--" continua sendo dois hifens */
+  /* a regra da marca é só Inter: sem ligaduras e com um fio de espaço, "--" continua sendo dois hifens */
   font-family: inherit; font-size: clamp(14px, 1.1vw, 18px); font-weight: 500; line-height: 1.75; letter-spacing: 0.02em;
   font-variant-ligatures: none; font-variant-numeric: tabular-nums;
   white-space: pre-wrap; overflow-wrap: anywhere;
@@ -310,3 +310,5 @@
 @media (prefers-reduced-motion: reduce) {
   .cores__col, .cores__base, .cores__acoes, .cores__icone, .cores__icone svg { transition: none !important; }
 }
+/* Fundo é a cor da própria página: um fio de 1 px desenha a coluna */
+.cores__col:first-child { box-shadow: inset 0 0 0 1px rgba(255, 252, 241, 0.14); }

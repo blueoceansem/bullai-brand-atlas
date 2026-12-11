@@ -1,10 +1,11 @@
-// Seção 07 · Aplicações: a marca em uso.
+// Capítulo 07 · Aplicações: a marca em uso, em trilhos (tela, redes, comercial, espaço e corpo).
 // Tela larga: um palco de 100vh fica preso e a rolagem vertical desliza o trilho de painéis
 // para o lado. Celular, janela baixa ou "reduzir movimento": os painéis viram uma pilha vertical.
+// Cada trilho é uma seção própria feita por galeria(); o comportamento é o mesmo em todos.
 import './aplicacoes.css';
 import { $, $$, clamp } from '../../lib/ui.js';
 import { DUR as REVEAL_S } from '../../lib/motion.js'; // duração (s) da entrada padrão da casca
-import { html, PANEL_COUNT } from './markup.js';
+import { galeriaHtml, GRUPOS } from './markup.js';
 
 const WIDE = '(min-width: 901px) and (min-height: 560px)';
 const NARROW = `not all and ${WIDE}`;
@@ -42,6 +43,7 @@ function wireImages({ root, imgs }, { ScrollTrigger }) {
 
 /* ---------- Leque de posts: o post apontado, focado ou tocado vem para a frente ---------- */
 function wireFan({ fan }) {
+  if (!fan) return;
   const slots = $$('.aplicacoes__slot', fan);
   const posts = slots.map((s) => $('.aplicacoes__post', s));
   let front = slots.findIndex((s) => s.classList.contains('is-front')); // escolha fixa (clique, toque, Enter)
@@ -71,6 +73,7 @@ function wireFan({ fan }) {
 
 /* ---------- Cartão de visita: vira com o mouse, o foco, o toque e uma vez sozinho ---------- */
 function wireCard({ bcard }, { gsap }) {
+  if (!bcard) return { autoFlip() {} };
   // pressed = verso fixado (clique, toque, Enter); peek = espiada (mouse ou foco); auto = virada sozinha
   const s = { pressed: false, peek: false, auto: false, touched: false, since: 0 };
   let back = null; // chamada agendada que desfaz a virada automática
@@ -139,13 +142,16 @@ function buildPass(tl, panel, axis) {
   const foto = $('.aplicacoes__foto', panel);
   if (foto) drift(foto, 3.5, '%');
 
+  // lâmina do Figma e vestuário: a peça sobe ao lugar enquanto o painel entra
+  const lamina = $('.aplicacoes__piece--lamina .aplicacoes__fig, .aplicacoes__vest', panel);
+  if (lamina) settle(lamina, 5);
+
   const page = $('.aplicacoes__browser-page', panel);
   if (page) {
     const view = page.parentElement;
     const tab = $('.aplicacoes__tab', panel);
     settle($('.aplicacoes__browser', panel), 6);
-    settle(tab, 22, 0.15);
-    drift(tab, -16);
+    if (tab) { settle(tab, 22, 0.15); drift(tab, -16); }
     // a página do site rola dentro da janela depois que o painel assenta (0,985: esconde o filete do rodapé da captura)
     const travel = () => Math.max(0, page.offsetHeight * 0.985 - view.clientHeight);
     tl.fromTo(page, { '--aplicacoes-dy': '0px' }, { '--aplicacoes-dy': () => `${-travel()}px`, duration: 0.44, ease: 'power1.inOut' }, 0.5);
@@ -233,7 +239,7 @@ function horizontal(el, ctx, card) {
     ...callbacks,
   });
   const slide = gsap.to(track, { x: () => -distance(), ease: 'none', scrollTrigger: range({ onRefresh: measureHud, onUpdate: showIndex }) });
-  gsap.fromTo(fill, { scaleX: 1 / PANEL_COUNT }, { scaleX: 1, ease: 'none', scrollTrigger: range() });
+  gsap.fromTo(fill, { scaleX: 1 / panels.length }, { scaleX: 1, ease: 'none', scrollTrigger: range() });
   const restOf = (panel) => slide.scrollTrigger.start + shiftOf(panel); // em px de rolagem
 
   panels.forEach((panel) => {
@@ -247,8 +253,8 @@ function horizontal(el, ctx, card) {
   });
 
   // Virada automática do cartão: pouco antes de o painel dele chegar ao repouso.
-  const cardPanel = el.bcard.closest('.aplicacoes__panel');
-  ScrollTrigger.create({
+  const cardPanel = el.bcard && el.bcard.closest('.aplicacoes__panel');
+  if (cardPanel) ScrollTrigger.create({
     trigger: cardPanel, containerAnimation: slide,
     start: () => `left ${Math.round(offsetOf(cardPanel) - shiftOf(cardPanel) + viewport.clientWidth * 0.14)}px`,
     onEnter: card.autoFlip,
@@ -337,43 +343,53 @@ function stacked(el, { gsap, ScrollTrigger }, card) {
     cancel();
     wait = gsap.delayedCall(REVEAL_S, () => { card.autoFlip(); self.kill(); });
   };
-  ScrollTrigger.create({
+  if (el.bcard) ScrollTrigger.create({
     trigger: el.bcard, start: 'top 68%', end: 'bottom 20%', // a faixa em que o cartão está inteiro na janela
     onEnter: arm, onEnterBack: arm, onLeave: cancel, onLeaveBack: cancel,
   });
   return cancel;
 }
 
-export default {
-  id: 'aplicacoes',
-  html,
-  init(ctx) {
-    const { root, gsap, ScrollTrigger, reduce } = ctx;
-    const el = {
-      root,
-      stage: $('.aplicacoes__stage', root),
-      viewport: $('.aplicacoes__viewport', root),
-      track: $('.aplicacoes__track', root),
-      panels: $$('.aplicacoes__panel', root),
-      hud: $('.aplicacoes__hud', root),
-      fill: $('.aplicacoes__bar-fill', root),
-      fan: $('.aplicacoes__fan', root),
-      bcard: $('.aplicacoes__bcard', root),
-      imgs: $$('img', root),
-    };
+function galeria(grupo) {
+  return {
+    id: grupo.id,
+    html: galeriaHtml(grupo),
+    init(ctx) {
+      const { root, gsap, reduce } = ctx;
+      const el = {
+        root,
+        stage: $('.aplicacoes__stage', root),
+        viewport: $('.aplicacoes__viewport', root),
+        track: $('.aplicacoes__track', root),
+        panels: $$('.aplicacoes__panel', root),
+        hud: $('.aplicacoes__hud', root),
+        fill: $('.aplicacoes__bar-fill', root),
+        fan: $('.aplicacoes__fan', root),
+        bcard: $('.aplicacoes__bcard', root),
+        imgs: $$('img', root),
+      };
 
-    wireImages(el, ctx);
-    wireFan(el);
-    const card = wireCard(el, ctx);
+      wireImages(el, ctx);
+      wireFan(el);
+      const card = wireCard(el, ctx);
 
-    // Movimento reduzido: sem cena presa nem escovação. A pilha já mostra o estado final.
-    if (reduce) return;
+      // Movimento reduzido: sem cena presa nem escovação. A pilha já mostra o estado final.
+      if (reduce) return;
 
-    // Ao cruzar o ponto de quebra, o matchMedia recria os gatilhos no fim da lista do
-    // ScrollTrigger. Quem os devolve à ordem da página, antes de cada refresh, é a casca
-    // (sortTriggersTopDown em src/main.js).
-    const mm = gsap.matchMedia();
-    mm.add(WIDE, () => horizontal(el, ctx, card));
-    mm.add(NARROW, () => stacked(el, ctx, card));
-  },
-};
+      // Ao cruzar o ponto de quebra, o matchMedia recria os gatilhos no fim da lista do
+      // ScrollTrigger. Quem os devolve à ordem da página, antes de cada refresh, é a casca
+      // (sortTriggersTopDown em src/main.js).
+      const mm = gsap.matchMedia();
+      mm.add(WIDE, () => horizontal(el, ctx, card));
+      mm.add(NARROW, () => stacked(el, ctx, card));
+    },
+  };
+}
+
+export const tela = galeria(GRUPOS.tela);
+export const redes = galeria(GRUPOS.redes);
+export const reuniao = galeria(GRUPOS.reuniao);
+export const espaco = galeria(GRUPOS.espaco);
+
+// a prévia isolada (node build.mjs --section aplicacoes) mostra o primeiro trilho
+export default tela;

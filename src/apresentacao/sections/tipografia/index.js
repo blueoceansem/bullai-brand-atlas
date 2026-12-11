@@ -34,7 +34,7 @@ function nivel(n) {
     `--lh:${(n.line / n.size).toFixed(4)}`,
     `--ls:${n.tracking}em`,
     `--fw:${n.weight}`,
-  ].join(';');
+  ].concat(n.mono ? ['font-family:var(--mono)', 'font-style:italic', 'text-transform:uppercase'] : []).join(';');
   return `
       <li class="tipografia__linha tipografia__grade" data-reveal>
         <div class="tipografia__linha-info">
@@ -54,10 +54,29 @@ const html = `
       <div class="tipografia__intro" data-reveal="stagger">
         <p class="eyebrow">05 · Tipografia</p>
         <h2 class="sec__title" id="tipografia-title">${esc(FONT.family)}</h2>
-        <p class="sec__lead tipografia__lead">Moderna e técnica, sem ser fria. Geométrica o bastante para conversar com o símbolo e humana o bastante para textos longos. Gratuita no Google Fonts, com sete pesos.</p>
+        <p class="sec__lead tipografia__lead">Três fontes, um sistema. Inter é a voz principal: títulos, textos e interface. Precisa, neutra e legível em qualquer tamanho, gratuita no Google Fonts.</p>
         <p class="tipografia__acao"><a class="btn btn--ghost" href="${esc(FONT.url)}" target="_blank" rel="noopener">Abrir no Google Fonts ${ICONE_SETA_FORA}<span class="sr-only"> (abre em nova aba)</span></a></p>
       </div>
     </div>
+
+
+    <ul class="tipografia__familias" role="list" data-reveal="stagger">
+      <li class="tipografia__familia">
+        <p class="label">Principal</p>
+        <p class="tipografia__familia-nome" style="font-family:'Inter Variable',sans-serif;font-weight:600">Inter</p>
+        <p class="sec__text">Títulos, textos e interface.</p>
+      </li>
+      <li class="tipografia__familia">
+        <p class="label">Secundária</p>
+        <p class="tipografia__familia-nome" style="font-family:var(--disp);font-weight:700">Schibsted Grotesk</p>
+        <p class="sec__text">Títulos de campanha, capas, eventos e números grandes.</p>
+      </li>
+      <li class="tipografia__familia">
+        <p class="label">Apoio</p>
+        <p class="tipografia__familia-nome" style="font-family:var(--mono);font-style:italic;font-weight:500;letter-spacing:0">IBM Plex Mono</p>
+        <p class="sec__text">Rótulos, legendas, números e dados técnicos. Nunca em texto corrido.</p>
+      </li>
+    </ul>
 
     <div class="tipografia__provas card" data-reveal>
       <div class="tipografia__provas-topo">
@@ -275,7 +294,7 @@ export default {
       larguraDoTexto = sonda.offsetWidth;
     }
     // O campo corta o que sobra em vez de rolar por dentro: se uma fonte do sistema tiver a
-    // linha mais alta que a da Manrope, a primeira linha não sai do lugar.
+    // linha mais alta que a da Inter, a primeira linha não sai do lugar.
     campo.addEventListener('scroll', () => { campo.scrollTop = 0; campo.scrollLeft = 0; });
 
     // No limite, a dica diz por que o campo parou de aceitar letras.
@@ -356,7 +375,7 @@ export default {
     medir();
     // As duas medidas dependem da largura da caixa e da fonte, e são refeitas quando uma delas
     // muda. A sonda acusa a fonte: a largura dela muda sem o texto mudar quando um caractere
-    // fora do subconjunto latino faz o navegador buscar outra parte da Manrope (ou cair na
+    // fora do subconjunto latino faz o navegador buscar outra parte da Inter (ou cair na
     // fonte do sistema) depois de o ajuste já ter sido feito.
     const observador = new ResizeObserver(() => {
       if (caixa.clientWidth !== larguraDaCaixa || sonda.offsetWidth !== larguraDoTexto) medir();

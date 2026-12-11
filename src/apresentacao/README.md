@@ -1,7 +1,7 @@
-# Manual de marca da Bullai
+# Manual de identidade da Blue Ocean 2027
 
-A página inicial do projeto é o manual de marca: um site de rolagem animada, com a abertura
-do símbolo, o ícone 3D e um capítulo por seção. É JavaScript puro (GSAP, Lenis e Three.js),
+A página inicial do projeto é o manual de identidade: um site de rolagem animada, com a abertura
+do símbolo, a onda que desce com a página e um capítulo por seção. É JavaScript puro (GSAP, Lenis e Three.js),
 ligado ao React por `src/components/Apresentacao.tsx`.
 
 ## Onde mudar cada coisa
@@ -11,12 +11,13 @@ ligado ao React por `src/components/Apresentacao.tsx`.
 | Cores, versões do logo, tamanhos mínimos, tipografia | `lib/brand.js` (todos os capítulos leem daqui) |
 | O desenho do logo | `logo.js` (vetores exportados do Figma) |
 | O logo antigo do antes e depois | `lib/old-logo.js` |
-| A promessa e o manifesto do começo | `corpo.html` |
+| O hero e o manifesto do começo | `corpo.html` |
 | O texto de um capítulo | `sections/<capítulo>/index.js` |
 | A ordem dos capítulos | `sections/index.js` |
-| Abertura, menu, ícone 3D e rolagem | `main.js`, `icon3d.js`, `styles.css` |
-| Telas da plataforma (dados de exemplo) | `lib/produto.js` e `sections/produto/mockups.js` |
-| Fotos | `public/img/` (mesmo nome de arquivo) |
+| Abertura, menu, onda do hero e rolagem | `main.js`, `logo.js`, `styles.css` |
+| Faixas de foto "entre páginas" e trilhos de aplicações | `sections/relevo/` e `sections/aplicacoes/` (um molde para várias seções) |
+| Fotos e lâminas do Figma | `public/img/` (mesmo nome de arquivo) |
+| Vídeo do mar no hero | `public/video/mar.mp4` |
 | Arquivos do kit para baixar | `public/kit/` (e a lista em `lib/kit.js`) |
 
 As regras que todo capítulo segue (estrutura, animações, o que fica preso na tela) estão em
@@ -36,5 +37,5 @@ As regras que todo capítulo segue (estrutura, animações, o que fica preso na 
 
 ## Conteúdo
 
-Telas da plataforma com dados fictícios. Fotos de aplicação geradas com IA (legenda
-"Simulação" no site). Textos de conceito e manifesto são propostas a validar com o cliente.
+As aplicações são as lâminas do Figma "BLUE OCEAN" (página BO 2027) exportadas em 2x. A foto
+do bordado entre os capítulos é simulação de acabamento (legenda no site).

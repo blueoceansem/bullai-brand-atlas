@@ -25,7 +25,7 @@
   z-index: 5;
 }
 #kit .eyebrow { opacity: 0.8; }
-/* A seleção padrão do site é verde jade: sobre este fundo ela não apareceria. */
+/* A seleção padrão do site é Céu: sobre este fundo ela não apareceria. */
 #kit ::selection { background: var(--ink); color: var(--off); }
 
 .kit__grade {
@@ -45,7 +45,7 @@
   margin-top: clamp(28px, 4.6vh, 52px);
 }
 
-/* Ação principal: botão em preto suave com um selo claro para o ícone. */
+/* Ação principal: botão em Fundo com um selo claro para o ícone. */
 .kit__principal { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
 .kit__baixar {
   gap: 18px; min-height: 64px; padding: 10px 10px 10px 30px;
@@ -120,7 +120,7 @@
 }
 
 .kit__texto { padding: 16px 12px 0; }
-.kit__nome { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.kit__nome { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
 .kit__nota { margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--kit-apoio); }
 .kit__acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding: 18px 12px 12px; }
 
@@ -167,7 +167,7 @@
   transition: background-color 0.35s;
 }
 .kit__ficha-texto { display: grid; gap: 4px; min-width: 0; }
-.kit__ficha-nome { font-size: 16px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.kit__ficha-nome { font-size: 16px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
 .kit__ficha-info { font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--kit-apoio); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .kit__amostras { display: flex; gap: 5px; padding: 2px 1px; }
 .kit__amostras i {

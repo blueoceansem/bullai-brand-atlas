@@ -4,7 +4,7 @@
    Bloco B: o símbolo sozinho, nas versões do ícone e na escala.
    ===================================================================== */
 .logotipo {
-  /* borda de 1 px para o preto suave não se confundir com o fundo da página */
+  /* borda de 1 px para o Fundo não se confundir com o fundo da página */
   --logotipo-borda: color-mix(in srgb, var(--off) 14%, transparent);
   /* respiro entre a borda do palco e o que fica nos cantos */
   --logotipo-margem: clamp(18px, 2.1vw, 36px);
@@ -39,7 +39,7 @@
 }
 .logotipo__camada[data-fundo='jade'] { --apoio: color-mix(in srgb, var(--tinta) 82%, transparent); }
 /* As camadas são retângulos cheios (quem arredonda é o palco): assim a de baixo não vaza
-   pelos cantos. A borda do preto suave é desenhada à parte, já com o raio do palco. */
+   pelos cantos. A borda do Fundo é desenhada à parte, já com o raio do palco. */
 .logotipo__camada[data-fundo='ink']::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   border-radius: var(--r-l);
@@ -60,7 +60,7 @@
 }
 .logotipo__nome {
   margin: 0;
-  font-size: clamp(20px, 1.75vw, 30px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em;
+  font-size: clamp(20px, 1.75vw, 30px); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em;
 }
 .logotipo__uso { font-size: var(--fs-body); line-height: 1.4; color: var(--apoio); text-align: right; }
 
@@ -143,7 +143,7 @@
   width: clamp(120px, 12vw, 200px); aspect-ratio: 1;
 }
 .logotipo__icone-arte svg { display: block; width: 100%; height: 100%; }
-/* O ícone preto suave ganha uma borda fina, no mesmo raio do quadrado (14,5% do lado). */
+/* O ícone Fundo ganha uma borda fina, no mesmo raio do quadrado (14,5% do lado). */
 .logotipo__icone[data-fundo='ink'] .logotipo__icone-arte::after {
   content: ''; position: absolute; inset: 0;
   border-radius: var(--logotipo-raio-icone);

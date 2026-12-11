@@ -1,4 +1,4 @@
-// Seção 08 · Kit da marca (tema jade, a única seção verde do site).
+// Seção 08 · Kit da marca (tema Céu).
 // A apresentação vira ferramenta: o kit inteiro num clique e, logo abaixo, cada peça
 // com download em SVG e PNG e cópia do SVG, pronta para colar no editor.
 // Nomes, cores, caminhos e tamanhos vêm de lib/kit.js e lib/brand.js: nada é redigitado.
@@ -38,15 +38,15 @@ function desenhar(kind, item, opcoes = {}) {
 }
 // <title> de cada arquivo, igual ao que o gerador do kit escreve.
 const TITULO_DO_ARQUIVO = {
-  lockup: (item) => `Bullai · ${item.name}`,
-  symbol: (item) => `Bullai · símbolo ${item.name.toLowerCase()}`,
-  icon: (item) => `Bullai · ícone ${item.name.toLowerCase()}`,
+  lockup: (item) => `Blue Ocean · ${item.name}`,
+  symbol: (item) => `Blue Ocean · símbolo ${item.name}`,
+  icon: (item) => `Blue Ocean · ícone ${item.name}`,
 };
 const arquivoSVG = (kind, item) => desenhar(kind, item, { standalone: true, label: TITULO_DO_ARQUIVO[kind](item) });
 
 // Fundo da prévia. No logotipo e no símbolo, `bg` é o fundo indicado para a versão.
 // No ícone, `bg` é a cor do próprio quadrado: sobre ela a forma sumiria. Por isso os
-// quatro ícones aparecem sobre o preto suave, como na seção 03.
+// quatro ícones aparecem sobre o Fundo, como na seção 03.
 const fundoDaPrevia = (kind, item) => (kind === 'icon' ? 'ink' : item.bg);
 
 /* ---------- HTML ---------- */
@@ -54,7 +54,7 @@ const fundoDaPrevia = (kind, item) => (kind === 'icon' ? 'ink' : item.bg);
 function cartaoHTML(grupo, item) {
   const peca = `${grupo.title.toLowerCase()} ${item.name}`; // "logotipo Principal": dá contexto aos rótulos
   const fundo = fundoDaPrevia(grupo.kind, item);
-  // O ícone preto suave sobre o preto suave ganha um fio em volta, só para a forma aparecer.
+  // O ícone Fundo sobre o Fundo ganha um fio em volta, só para a forma aparecer.
   const contorno = grupo.kind === 'icon' && item.bg === fundo ? ' data-contorno' : '';
   return `
         <li class="kit__card">
@@ -103,7 +103,7 @@ export default {
 
     <header class="sec__head kit__head kit__grade">
       <p class="eyebrow kit__eyebrow" data-reveal>08 · Kit da marca</p>
-      <h2 class="sec__title kit__titulo" id="kit-title" data-reveal>Leve a marca com você.</h2>
+      <h2 class="sec__title kit__titulo" id="kit-title" data-reveal>Leve a marca com <em>você.</em></h2>
       <div class="kit__chamada">
         <p class="sec__lead" data-reveal data-reveal-delay="0.08">Logos, símbolo, ícones e cores prontos para usar, em SVG e PNG.</p>
         <div class="kit__principal" data-reveal data-reveal-delay="0.16">

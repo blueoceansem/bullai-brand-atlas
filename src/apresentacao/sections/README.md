@@ -128,7 +128,7 @@ Fixas: `--ink`, `--graf`, `--jade`, `--jade-light`, `--off`, `--red`, `--on-red`
 e `--nav-safe` (118 px, onde acaba o véu do menu: use como respiro de cima em cena presa).
 
 Contraste já resolvido nos tokens: `--fg-faint` passa de 4,5:1 nos três temas (serve a texto de
-12 px) e `.eyebrow` usa cor com alfa. Texto sobre `--red` usa `--on-red` (preto suave, 5,9:1);
+12 px) e `.eyebrow` usa cor com alfa. Texto sobre `--red` usa `--on-red` (Fundo, 5,9:1);
 branco sobre o vermelho dá 3:1 e só serve a ícone. Não redefina esses valores na seção.
 
 Classes próprias: prefixe com o id (`.cores__coluna`). Nada de seletor solto (`h3 {}`, `.title {}`).
@@ -136,13 +136,13 @@ Classes próprias: prefixe com o id (`.cores__coluna`). Nada de seletor solto (`
 ## 5. Regras da marca que valem para o próprio site
 
 - Cores: só as quatro da marca e suas transparências. `--red` só para "uso incorreto"/erro.
-- **Verde jade sobre branco suave = 2,3:1.** Nunca em texto; só em grafismo. Em tema `light`,
-  texto de destaque é `--accent-text` (preto suave).
+- **Céu sobre Espuma = 2,3:1.** Nunca em texto; só em grafismo. Em tema `light`,
+  texto de destaque é `--accent-text` (Fundo).
 - O logotipo e o símbolo nunca recebem sombra, brilho, degradê, contorno, rotação ou distorção
   (exceto no bloco que mostra exatamente o que **não** fazer).
-- Ícone: só as quatro combinações de `ICON_VERSIONS`. O ícone verde jade leva símbolo
-  **grafite** (não branco). O ícone 3D da casca segue essa versão.
-- Fonte: só Manrope (variável, 200 a 800). Pesos por `font-weight` ou `font-variation-settings`.
+- Ícone: só as quatro combinações de `ICON_VERSIONS`. O ícone Céu leva símbolo
+  **Abissal** (não branco). O ícone 3D da casca segue essa versão.
+- Fonte: só Inter (variável, 200 a 800). Pesos por `font-weight` ou `font-variation-settings`.
 - Ícones de interface (setas, copiar, baixar): SVG em linha, traço de 1,5 a 2 px. Nada de emoji.
 
 ## 6. Movimento
