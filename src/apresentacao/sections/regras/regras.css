@@ -1,0 +1,358 @@
+/* Seção "regras": área de proteção, tamanho mínimo e usos incorretos. */
+
+.regras {
+  --regras-gap: clamp(12px, 1.4vw, 24px);
+  /* "Janela" onde a marca aparece: preto suave, a casa da versão principal.
+     Fica a --regras-inset da borda do card, com o raio concêntrico ao dele. */
+  --regras-well: var(--ink);
+  --regras-inset: 10px;
+  --regras-well-r: calc(var(--r-m) - var(--regras-inset));
+  /* Cores que só existem aqui, como exemplo de erro (card "Não altere as cores"). */
+  --regras-wrong-symbol: #8b5cf6;
+  --regras-wrong-word: #f59e0b;
+}
+
+/* a letra x, sempre igual: no texto, na legenda e no desenho */
+.regras__x { font-weight: 700; color: var(--accent-text); }
+.regras__lower { text-transform: none; }
+.regras__copy { text-wrap: pretty; } /* sem palavra órfã na última linha */
+
+/* =====================================================================
+   Bloco 1 · palco da área de proteção
+   ===================================================================== */
+.regras__stage {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(264px, 22vw, 344px);
+  padding: var(--regras-inset); border-radius: var(--r-l);
+}
+.regras__canvas {
+  /* folga do desenho dentro do palco (o JS lê estes dois valores) */
+  --regras-pad-x: 40px;
+  --regras-pad-y: 58px;
+  /* Proporção próxima à da área protegida; em tela baixa a altura para em 62vh.
+     Largura explícita: sem ela, o limite de altura encolheria também a largura.
+     align-self: se o painel ao lado for mais alto, o palco estica até a altura dele. */
+  position: relative; width: 100%; aspect-ratio: 16 / 9.6; max-height: clamp(320px, 62vh, 680px);
+  align-self: stretch;
+  border-radius: calc(var(--r-l) - var(--regras-inset)); overflow: hidden;
+  /* luz jade vinda do canto, como no hero: ambiente do palco, nunca um brilho atrás da marca */
+  background:
+    radial-gradient(70% 90% at 88% 0%, color-mix(in srgb, var(--jade) 11%, transparent), transparent 68%),
+    var(--regras-well);
+}
+/* malha de pontos da prancheta: só nas bordas, some perto da marca */
+.regras__canvas::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--off) 13%, transparent) 0 0.9px, transparent 1.4px) center / 24px 24px;
+  -webkit-mask-image: radial-gradient(62% 74% at 50% 50%, transparent 55%, #000 100%);
+  mask-image: radial-gradient(62% 74% at 50% 50%, transparent 55%, #000 100%);
+}
+.regras__tag { position: absolute; top: 20px; left: 22px; z-index: 1; margin: 0; }
+.regras__key {
+  position: absolute; top: 17px; right: 22px; z-index: 1;
+  font-size: var(--fs-small); font-weight: 500; color: var(--fg-muted);
+}
+
+.regras__svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.regras__bounds { fill: none; stroke: color-mix(in srgb, var(--off) 12%, transparent); stroke-width: 1; }
+/* a espessura e o tracejado de cada lado vêm do JS (DASH), que ajusta os traços aos cantos */
+.regras__zone { stroke: var(--jade); }
+.regras__zone-reveal { fill: none; stroke: #fff; stroke-width: 6; }
+.regras__mod rect { fill: color-mix(in srgb, var(--jade) 12%, transparent); }
+.regras__mod text, .regras__cota text { fill: var(--jade); font-weight: 700; }
+.regras__guide, .regras__cota line { stroke: var(--jade); stroke-width: 1; }
+.regras__guide { opacity: 0.75; }
+.regras__cota circle { fill: var(--jade); }
+
+/* painel: o controle em cima e, embaixo, dois mostradores que dividem a altura que sobra */
+.regras__panel {
+  display: grid; grid-template-rows: auto minmax(0, 1fr);
+  padding: 20px 16px 0 28px; /* 20px: o rótulo do controle na mesma linha do rótulo do palco */
+}
+.regras__control { display: grid; gap: 4px; padding-bottom: 22px; }
+
+.regras__range {
+  --p: 0.5;            /* posição do botão, de 0 a 1 (vem do JS) */
+  --thumb: 22px;       /* o disco que se vê */
+  --hit: var(--thumb); /* a caixa que recebe o toque: só é maior que o disco onde o ponteiro é o dedo */
+  --slack: calc((var(--hit) - var(--thumb)) / 2); /* folga invisível em volta do disco */
+  --halo: color-mix(in srgb, var(--jade) 24%, transparent);
+  --glow: 0 0 0 8px var(--halo);                           /* botão apertado ou com o mouse em cima */
+  --ring: 0 0 0 3px var(--surface), 0 0 0 5px var(--jade); /* foco pelo teclado */
+  /* trilho em dois tons: jade até o centro do botão, cinza depois; nada na folga das pontas */
+  --track: linear-gradient(90deg,
+    transparent var(--slack),
+    var(--jade) 0 calc(var(--hit) / 2 + var(--p) * (100% - var(--hit))),
+    var(--rule) 0 calc(100% - var(--slack)),
+    transparent 0);
+  -webkit-appearance: none; appearance: none;
+  /* a folga sai para fora dos dois lados: nos extremos, o disco encosta na borda do painel */
+  display: block; width: calc(100% + 2 * var(--slack)); height: 44px; margin: 0 calc(-1 * var(--slack)); padding: 0;
+  background: transparent; cursor: pointer;
+  touch-action: pan-y; /* arrastar para os lados é do controle; para cima e para baixo, da página */
+  -webkit-tap-highlight-color: transparent;
+}
+.regras__range:focus-visible { outline: none; } /* o foco aparece no botão do controle */
+/* Chrome e Safari de um lado, Firefox do outro: cada pseudo-elemento na sua regra,
+   porque um navegador que não conhece um deles descarta a regra inteira. */
+.regras__range::-webkit-slider-runnable-track { height: 2px; background: var(--track); }
+.regras__range::-moz-range-track { height: 2px; background: var(--track); }
+.regras__range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  box-sizing: border-box; width: var(--hit); height: var(--hit); margin-top: calc(1px - var(--hit) / 2);
+  border: var(--slack) solid transparent; border-radius: 50%; background: var(--off) padding-box;
+  box-shadow: 0 0 0 0 var(--halo);
+  transition: box-shadow 0.35s var(--ease-out), border-color 0.35s var(--ease-out);
+}
+.regras__range::-moz-range-thumb {
+  box-sizing: border-box; width: var(--hit); height: var(--hit);
+  border: var(--slack) solid transparent; border-radius: 50%; background: var(--off) padding-box;
+  box-shadow: 0 0 0 0 var(--halo);
+  transition: box-shadow 0.35s var(--ease-out), border-color 0.35s var(--ease-out);
+}
+.regras__range:active::-webkit-slider-thumb { box-shadow: var(--glow); }
+.regras__range:active::-moz-range-thumb { box-shadow: var(--glow); }
+.regras__range:focus-visible::-webkit-slider-thumb { box-shadow: var(--ring); }
+.regras__range:focus-visible::-moz-range-thumb { box-shadow: var(--ring); }
+/* o halo ao passar o mouse só existe onde há mouse (no toque ele ficaria preso) */
+@media (hover: hover) {
+  .regras__range:hover::-webkit-slider-thumb { box-shadow: var(--glow); }
+  .regras__range:hover::-moz-range-thumb { box-shadow: var(--glow); }
+  .regras__range:focus-visible:hover::-webkit-slider-thumb { box-shadow: var(--ring); }
+  .regras__range:focus-visible:hover::-moz-range-thumb { box-shadow: var(--ring); }
+}
+/* Dedo no lugar do mouse: disco maior e uma folga invisível em volta, para a caixa que
+   recebe o toque ter 44 px (o iPhone só arrasta o controle a partir do botão).
+   Ao apertar, o halo é a própria folga; o anel de foco contorna a caixa. */
+@media (pointer: coarse) {
+  .regras__range { --thumb: 28px; --hit: 44px; --glow: 0 0 0 0 var(--halo); --ring: 0 0 0 2px var(--jade); }
+  .regras__range:active::-webkit-slider-thumb { border-color: var(--halo); }
+  .regras__range:active::-moz-range-thumb { border-color: var(--halo); }
+  /* No Android o botão pula para o dedo assim que ele encosta no trilho, mesmo quando o
+     gesto é só rolar a página, e o tamanho da marca muda sem querer: ali só o botão
+     responde ao toque. O iPhone fica de fora (é o único que conhece -webkit-touch-callout):
+     ele já só arrasta a partir do botão. */
+  @supports not (-webkit-touch-callout: none) {
+    .regras__range { pointer-events: none; }
+    .regras__range::-webkit-slider-thumb { pointer-events: auto; }
+    .regras__range::-moz-range-thumb { pointer-events: auto; }
+  }
+}
+
+/* mostrador: rótulo no alto da célula, número na base */
+.regras__readout { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); margin: 0; }
+.regras__metric {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  padding: 20px 0 22px; border-top: 1px solid var(--rule);
+}
+.regras__value {
+  margin: 0;
+  font-size: clamp(40px, 4vw, 72px); font-weight: 800; line-height: 0.9; letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.regras__unit { margin-left: 0.5em; font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--fg-faint); }
+
+/* =====================================================================
+   Blocos 2 e 3 · cabeçalho na mesma grade de 3 colunas dos cards
+   ===================================================================== */
+.regras__block { margin-top: clamp(96px, 15vh, 176px); }
+.regras__head {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--regras-gap);
+  align-items: end; margin-bottom: clamp(32px, 5vh, 56px);
+}
+.regras__head-main { grid-column: span 2; }
+.regras__kicker { margin-bottom: 20px; }
+
+.regras__mins, .regras__nos {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--regras-gap);
+  margin: 0; padding: 0; list-style: none;
+}
+
+/* =====================================================================
+   Bloco 2 · tamanho mínimo
+   ===================================================================== */
+.regras__min { display: flex; flex-direction: column; padding: var(--regras-inset); }
+.regras__min-art {
+  position: relative; display: grid; place-items: center;
+  height: clamp(190px, 25vh, 256px);
+  border-radius: var(--regras-well-r); background: var(--regras-well);
+}
+.regras__min-art .regras__tag { top: 16px; left: 18px; }
+
+/* a marca no tamanho real e a cota ao lado (a margem reserva o lugar da cota,
+   para o conjunto, e não só a marca, ficar no centro) */
+.regras__fig { position: relative; line-height: 0; }
+.regras__fig svg { display: block; width: 100%; height: 100%; }
+.regras__fig--w { margin-bottom: calc(var(--regras-dim-gap) + 22px); }
+.regras__fig--h { margin-right: calc(var(--regras-dim-gap) + 50px); }
+.regras__symbol { color: var(--jade); }
+
+/* cota: traço com as pontas marcadas (o JS o abre a partir do centro) + a medida */
+.regras__dim { position: absolute; color: var(--jade); }
+.regras__dim-line { position: absolute; inset: 0; }
+.regras__dim-line::before { content: ''; position: absolute; background: currentColor; }
+.regras__dim-val {
+  position: absolute;
+  font-size: 12px; font-weight: 600; line-height: 1; letter-spacing: 0.02em; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* --regras-dim-cut (50% = fechada, 0% = aberta) recorta o traço dos dois lados por igual */
+.regras__fig--w .regras__dim { left: 0; right: 0; top: calc(100% + var(--regras-dim-gap)); height: 9px; }
+.regras__fig--w .regras__dim-line { border-left: 1px solid; border-right: 1px solid; clip-path: inset(0 var(--regras-dim-cut, 0%)); }
+.regras__fig--w .regras__dim-line::before { left: 0; right: 0; top: 4px; height: 1px; }
+.regras__fig--w .regras__dim-val { top: calc(100% + 9px); left: 50%; transform: translateX(-50%); }
+.regras__fig--h .regras__dim { top: 0; bottom: 0; left: calc(100% + var(--regras-dim-gap)); width: 9px; }
+.regras__fig--h .regras__dim-line { border-top: 1px solid; border-bottom: 1px solid; clip-path: inset(var(--regras-dim-cut, 0%) 0); }
+.regras__fig--h .regras__dim-line::before { top: 0; bottom: 0; left: 4px; width: 1px; }
+.regras__fig--h .regras__dim-val { left: calc(100% + 9px); top: 50%; transform: translateY(-50%); }
+
+.regras__min-body { padding: 24px 14px 14px; }
+.regras__min-name {
+  margin: 0 0 20px;
+  font-size: clamp(19px, 1.5vw, 25px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em;
+}
+.regras__specs {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+  margin: 0; padding-top: 18px; border-top: 1px solid var(--rule);
+}
+.regras__spec { margin: 8px 0 0; font-size: clamp(15px, 1vw, 17px); font-weight: 500; line-height: 1.35; }
+
+/* =====================================================================
+   Bloco 3 · usos incorretos
+   aria-pressed="false" = o erro; "true" = a marca corrigida.
+   ===================================================================== */
+.regras__hint {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 18px;
+  font-size: var(--fs-label); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--fg-muted); text-wrap: balance;
+}
+.regras__hint svg {
+  flex: none; width: 16px; height: 16px;
+  fill: none; stroke: var(--jade); stroke-width: 1.5; stroke-linejoin: round;
+}
+.regras__hint::after { content: ''; flex: 1; height: 1px; margin-left: 10px; background: var(--rule); }
+
+/* o item estica o botão: os cards de uma linha têm a mesma altura mesmo com legenda em duas linhas */
+.regras__no-item { display: flex; }
+.regras__no {
+  display: flex; flex-direction: column; width: 100%; padding: var(--regras-inset);
+  text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.4s var(--ease-out);
+}
+.regras__no[aria-pressed='true'] { border-color: color-mix(in srgb, var(--jade) 42%, transparent); }
+
+.regras__no-art {
+  display: grid; place-items: center; aspect-ratio: 16 / 10;
+  border-radius: var(--regras-well-r); overflow: hidden;
+  background-color: var(--regras-well);
+  transition: background-color 0.6s var(--ease-out);
+}
+/* nem aqui a assinatura fica menor que o mínimo do manual */
+.regras__no-logo {
+  display: block; width: max(46%, var(--regras-min-logo));
+  transition: transform 0.6s var(--ease-out), filter 0.6s var(--ease-out);
+}
+.regras__no-logo svg { display: block; width: 100%; height: auto; overflow: visible; }
+.regras__no .logo-symbol, .regras__no .logo-word {
+  transition: fill 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+}
+/* o CSS passa a mandar na posição do nome (igual ao atributo do SVG) para poder animá-la */
+.regras__no .logo-word { transform: translate(var(--regras-word-x), var(--regras-word-y)); }
+.regras__no-grad { opacity: 0; transition: opacity 0.6s var(--ease-out); }
+
+/* os seis erros */
+.regras__no[data-id='distorcer'][aria-pressed='false'] .regras__no-logo { transform: scale(1.45, 0.62); }
+.regras__no[data-id='rotacionar'][aria-pressed='false'] .regras__no-logo { transform: rotate(-14deg); }
+.regras__no[data-id='cores'][aria-pressed='false'] {
+  --logo-symbol: var(--regras-wrong-symbol);
+  --logo-word: var(--regras-wrong-word);
+}
+/* sombra dura + brilho verde; o estado correto mantém a mesma lista de funções, zerada, para a transição interpolar */
+.regras__no[data-id='efeitos'] .regras__no-logo {
+  filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0)) drop-shadow(0 0 0 color-mix(in srgb, var(--jade) 0%, transparent));
+}
+.regras__no[data-id='efeitos'][aria-pressed='false'] .regras__no-logo {
+  filter: drop-shadow(5px 5px 0 rgba(0, 0, 0, 0.92)) drop-shadow(0 0 13px color-mix(in srgb, var(--jade) 92%, transparent));
+}
+.regras__no[data-id='efeitos'][aria-pressed='false'] .regras__no-grad { opacity: 1; }
+/* nome à esquerda, símbolo à direita, cada um numa altura */
+.regras__no[data-id='reorganizar'][aria-pressed='false'] .logo-symbol { transform: translate(var(--regras-swap-x), -92px); }
+.regras__no[data-id='reorganizar'][aria-pressed='false'] .logo-word { transform: translate(0, 236px); }
+.regras__no[data-id='contraste'][aria-pressed='false'] .regras__no-art { background-color: var(--jade); }
+
+/* legenda e selo */
+.regras__no-cap {
+  flex: 1; display: flex; align-items: flex-start; gap: 12px; padding: 14px 8px 6px;
+  font-size: clamp(15px, 1vw, 17px); font-weight: 600; line-height: 1.3;
+}
+.regras__no-text { padding-top: 3px; text-wrap: balance; } /* 1ª linha no meio do selo */
+/* o "×" e o "✓" são ícones em preto suave: 5,9:1 sobre o vermelho e 7,3:1 sobre o verde jade */
+.regras__seal {
+  flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background-color: var(--red); color: var(--on-red);
+  transition: background-color 0.6s var(--ease-out);
+}
+.regras__seal svg { display: block; width: 14px; height: 14px; overflow: visible; }
+.regras__seal path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.regras__seal-x {
+  transform-box: fill-box; transform-origin: center;
+  transition: opacity 0.3s, transform 0.6s var(--ease-out);
+}
+.regras__seal-ok { stroke-dasharray: 12; stroke-dashoffset: 12; transition: stroke-dashoffset 0.6s var(--ease-out); }
+.regras__no[aria-pressed='true'] .regras__seal { background-color: var(--jade); color: var(--ink); }
+.regras__no[aria-pressed='true'] .regras__seal-x { opacity: 0; transform: rotate(90deg) scale(0.4); }
+.regras__no[aria-pressed='true'] .regras__seal-ok { stroke-dashoffset: 0; }
+
+/* =====================================================================
+   Telas estreitas
+   ===================================================================== */
+@media (max-width: 900px) {
+  .regras { --regras-inset: 8px; }
+  .regras__stage { grid-template-columns: minmax(0, 1fr); }
+  .regras__canvas {
+    --regras-pad-x: 18px; --regras-pad-y: 46px;
+    aspect-ratio: auto; max-height: none; height: clamp(232px, 64vw, 440px);
+  }
+  .regras__canvas::before { display: none; } /* palco pequeno: sem a malha de pontos, só o desenho */
+  .regras__tag { top: 16px; left: 16px; }
+  .regras__key { top: 13px; right: 16px; }
+  .regras__panel { padding: 18px 12px 0; }
+  .regras__control { padding-bottom: 14px; }
+  .regras__range { --thumb: 28px; }
+  .regras__readout { grid-template-rows: none; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  .regras__metric { gap: 12px; padding: 16px 0 14px; }
+
+  .regras__head { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .regras__head-main { grid-column: auto; }
+  .regras__kicker { margin-bottom: 16px; }
+
+  .regras__mins { grid-template-columns: minmax(0, 1fr); }
+  .regras__min-art { height: 190px; }
+  .regras__nos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* tablet em pé: cada card de tamanho mínimo deita (a marca à esquerda, as medidas à direita)
+   e os três cabem juntos na tela, em vez de três blocos altos quase vazios */
+@media (min-width: 561px) and (max-width: 900px) {
+  .regras__min { flex-direction: row; }
+  .regras__min-art { flex: 0 0 46%; }
+  .regras__min-body { flex: 1; align-self: center; padding: 16px 16px 16px 28px; }
+}
+@media (max-width: 560px) {
+  /* no celular os dois textos do alto do palco disputam a mesma linha: a legenda do x desce para o rodapé */
+  .regras__key { top: auto; bottom: 13px; }
+  .regras__nos { grid-template-columns: minmax(0, 1fr); }
+  .regras__hint { letter-spacing: 0.1em; }
+  .regras__hint::after { display: none; }
+}
+
+/* =====================================================================
+   Movimento reduzido: as trocas acontecem sem animação
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .regras__no, .regras__no-art, .regras__no-logo, .regras__no-grad,
+  .regras__no .logo-symbol, .regras__no .logo-word,
+  .regras__seal, .regras__seal-x, .regras__seal-ok { transition: none; }
+  /* cada pseudo-elemento na sua regra: um navegador que não conhece um deles não descarta os outros */
+  .regras__range::-webkit-slider-thumb { transition: none; }
+  .regras__range::-moz-range-thumb { transition: none; }
+}

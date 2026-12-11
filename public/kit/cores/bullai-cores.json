@@ -1,0 +1,69 @@
+{
+  "marca": "Bullai",
+  "cores": [
+    {
+      "nome": "Verde jade",
+      "papel": "Primária",
+      "hex": "#26B99A",
+      "rgb": [
+        38,
+        185,
+        154
+      ],
+      "cmyk": [
+        79,
+        0,
+        17,
+        27
+      ]
+    },
+    {
+      "nome": "Preto suave",
+      "papel": "Primária",
+      "hex": "#141716",
+      "rgb": [
+        20,
+        23,
+        22
+      ],
+      "cmyk": [
+        13,
+        0,
+        4,
+        91
+      ]
+    },
+    {
+      "nome": "Grafite",
+      "papel": "Secundária",
+      "hex": "#252B29",
+      "rgb": [
+        37,
+        43,
+        41
+      ],
+      "cmyk": [
+        14,
+        0,
+        5,
+        83
+      ]
+    },
+    {
+      "nome": "Branco suave",
+      "papel": "Secundária",
+      "hex": "#F4F7F6",
+      "rgb": [
+        244,
+        247,
+        246
+      ],
+      "cmyk": [
+        1,
+        0,
+        0,
+        3
+      ]
+    }
+  ]
+}

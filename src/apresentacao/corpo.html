@@ -1,0 +1,85 @@
+  <a class="skip" href="#essencia">Pular para o conteúdo</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="intro" aria-hidden="true">
+    <div class="intro__glow"></div>
+    {{INTRO_SYMBOL}}
+    <div class="intro__meta">
+      <span class="intro__count">000</span>
+      <span>Manual de marca · Versão 2.0</span>
+      <span class="intro__skip">Clique para pular</span>
+    </div>
+  </div>
+
+  <header class="nav" data-theme="dark">
+    <a class="nav__logo" href="#topo" aria-label="Bullai, voltar ao início">{{NAV_LOGO}}</a>
+    <nav class="nav__links" aria-label="Seções do manual">
+      <a href="#essencia">Essência</a>
+      <a href="#simbolo">Símbolo</a>
+      <a href="#logotipo">Logotipo</a>
+      <a href="#cores">Cores</a>
+      <a href="#tipografia">Tipografia</a>
+      <a href="#elementos">Elementos</a>
+      <a href="#produto">Aplicações</a>
+    </nav>
+    <a class="nav__cta" href="#kit">Baixar kit <span aria-hidden="true">↓</span></a>
+    <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="sr-only">Abrir menu</span><i aria-hidden="true"></i><i aria-hidden="true"></i>
+    </button>
+  </header>
+
+  <!-- Menu em tela cheia (telas estreitas) -->
+  <div class="menu" id="menu" inert>
+    <nav aria-label="Seções do manual">
+      <ol>
+        <li><a href="#essencia"><span>01</span>Essência</a></li>
+        <li><a href="#simbolo"><span>02</span>Símbolo</a></li>
+        <li><a href="#logotipo"><span>03</span>Logotipo</a></li>
+        <li><a href="#cores"><span>04</span>Cores</a></li>
+        <li><a href="#tipografia"><span>05</span>Tipografia</a></li>
+        <li><a href="#elementos"><span>06</span>Elementos gráficos</a></li>
+        <li><a href="#produto"><span>07</span>Aplicações</a></li>
+        <li><a href="#kit"><span>08</span>Kit da marca</a></li>
+      </ol>
+    </nav>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+
+  <canvas class="stage" aria-hidden="true"></canvas>
+
+  <main>
+    <section class="hero" id="topo">
+      <div class="hero__bg" aria-hidden="true"></div>
+      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="hero__mesh hero__mesh--base" aria-hidden="true"></div>
+      <div class="hero__mesh hero__mesh--spot" aria-hidden="true"></div>
+      <h1 class="hero__title">
+        <span class="sr-only">Bullai: manual de marca</span>
+        {{HERO_WORDMARK}}
+        <span class="hero__sheen" aria-hidden="true"></span>
+      </h1>
+      <div class="hero__foot">
+        <p>Identidade visual · v2.0 · 2026</p>
+        <p class="hero__scroll">Role para começar <span class="line" aria-hidden="true"></span></p>
+        <p>Due diligence em minutos.</p>
+      </div>
+    </section>
+
+    <section class="manifesto" id="essencia" aria-labelledby="manifesto-title">
+      <div class="manifesto__inner">
+        <p class="eyebrow">01 · Essência</p>
+        <h2 class="manifesto__title" id="manifesto-title"><span class="w">Due</span> <span class="w">diligence</span> <span class="w">em</span> <span class="w">minutos,</span> <span class="w jade">não</span> <span class="w jade">em</span> <span class="w jade">dias.</span></h2>
+        <p class="manifesto__body">A Bullai nasceu para tirar o peso das operações que dependem de certidões. Onde antes havia dias de portais, planilhas e retrabalho, agora há minutos.</p>
+        <p class="manifesto__body">Esta identidade traduz isso em forma: a solidez de uma instituição com a velocidade da inteligência artificial.</p>
+        <ul class="markets" aria-label="Operações atendidas">
+          <li>Precatórios e RPVs</li>
+          <li>FIDCs</li>
+          <li>Direitos creditórios</li>
+          <li>M&amp;A</li>
+          <li>Due diligence</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- As demais seções entram aqui em tempo de execução (src/sections/index.js). -->
+  </main>

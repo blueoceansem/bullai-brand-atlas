@@ -1,0 +1,230 @@
+/* =====================================================================
+   08 · Kit da marca (tema jade, a única seção verde do site)
+
+   Grade de 12 colunas com a mesma calha da seção de tipografia: 3 colunas de
+   título + 9 de conteúdo. O texto de apoio e o botão principal nascem na
+   coluna 4, no mesmo eixo dos cartões.
+   ===================================================================== */
+#kit {
+  --kit-calha: clamp(16px, 1.667vw, 32px);
+  --kit-vao: clamp(10px, 1.1vw, 16px);      /* entre cartões */
+  --kit-entre: clamp(56px, 9vh, 104px);     /* entre grupos */
+  --kit-borda: 8px;                         /* moldura do cartão em volta da prévia */
+  /* O --fg-faint do tema jade (62%) dá 3,5:1 sobre o verde: abaixo do AA em texto
+     pequeno. Aqui ele sobe para 80% (5,2:1). O mesmo vale para o rótulo do capítulo. */
+  --fg-faint: color-mix(in srgb, var(--ink) 80%, transparent);
+  /* Cartão: superfície escura translúcida. O verde continua sendo o fundo de tudo
+     e só as prévias aparecem como objetos. */
+  --kit-cartao: color-mix(in srgb, var(--ink) 8%, transparent);
+  --kit-cartao-ativo: color-mix(in srgb, var(--ink) 13%, transparent);
+  --kit-apoio: color-mix(in srgb, var(--ink) 86%, transparent); /* texto de apoio sobre o cartão: AA */
+  --kit-contorno: color-mix(in srgb, var(--ink) 32%, transparent);   /* contorno dos botões pequenos */
+  /* O ícone 3D da casca volta a crescer quando o encerramento começa a entrar, ainda
+     com esta seção na tela: verde sobre verde, passando por cima dos extras. Um degrau
+     acima do palco 3D (z-index 4), a seção cobre o ícone, que só aparece quando ela sai. */
+  z-index: 5;
+}
+#kit .eyebrow { opacity: 0.8; }
+/* A seleção padrão do site é verde jade: sobre este fundo ela não apareceria. */
+#kit ::selection { background: var(--ink); color: var(--off); }
+
+.kit__grade {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--kit-calha);
+}
+
+/* ---------- Cabeçalho ---------- */
+.kit .kit__head { margin-bottom: clamp(56px, 9vh, 104px); }
+.kit__eyebrow, .kit__titulo { grid-column: 1 / -1; }
+/* Margem óptica: o "L" nasce recuado dentro da própria caixa. */
+.kit__titulo, .kit__grupo-titulo { margin-left: -0.04em; }
+.kit__chamada {
+  grid-column: 4 / -1;
+  display: grid; justify-items: start; gap: clamp(24px, 3.8vh, 40px);
+  margin-top: clamp(28px, 4.6vh, 52px);
+}
+
+/* Ação principal: botão em preto suave com um selo claro para o ícone. */
+.kit__principal { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+.kit__baixar {
+  gap: 18px; min-height: 64px; padding: 10px 10px 10px 30px;
+  font-size: clamp(17px, 1.25vw, 19px); letter-spacing: -0.01em;
+}
+.kit__baixar-selo {
+  flex: none; display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--off); color: var(--ink);
+}
+.kit__baixar-icone { display: block; }
+.kit__zip {
+  font-size: 14px; font-weight: 600; line-height: 1.3; letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums; color: var(--fg-muted);
+}
+
+/* ---------- Grupos ---------- */
+.kit__grupo { align-items: start; }
+.kit__grupo + .kit__grupo { margin-top: var(--kit-entre); }
+.kit__fio {
+  grid-column: 1 / -1; display: block; height: 1px;
+  margin-bottom: clamp(24px, 3.8vh, 40px);
+  background: var(--rule); transform-origin: 0 50%;
+}
+/* O título acompanha a rolagem enquanto as peças do grupo passam ao lado. */
+.kit__rotulo {
+  grid-column: 1 / span 3;
+  position: sticky; top: clamp(96px, 13vh, 132px);
+  display: grid; gap: 14px;
+}
+.kit__grupo--extras .kit__rotulo { position: static; } /* grupo baixo: o título fica onde está */
+/* As maiúsculas nascem abaixo do topo da linha: o recuo alinha o título ao topo dos cartões. */
+.kit__grupo-titulo { margin-top: -0.12em; }
+/* Sem marcadores, o Safari deixa de anunciar a lista: por isso o role="list" no HTML. */
+.kit__lista {
+  grid-column: 4 / -1;
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: var(--kit-vao);
+}
+.kit__lista--lockup { grid-template-columns: repeat(2, minmax(0, 1fr)); --kit-proporcao: 2 / 1; --kit-arte: 54%; }
+.kit__lista--symbol { grid-template-columns: repeat(3, minmax(0, 1fr)); --kit-proporcao: 4 / 3; --kit-arte: 30%; }
+.kit__lista--icon { grid-template-columns: repeat(4, minmax(0, 1fr)); --kit-proporcao: 4 / 3; --kit-arte: 40%; }
+
+/* ---------- Cartão ---------- */
+.kit__card {
+  display: flex; flex-direction: column;
+  padding: var(--kit-borda); border-radius: var(--r-l);
+  background: var(--kit-cartao);
+  transition: background-color 0.35s;
+  container-type: inline-size; /* as ações se arrumam pela largura do cartão */
+}
+/* O cartão escurece sob o mouse e com o foco do teclado. Com :focus-visible (e não
+   :focus-within), um toque no celular não deixa o cartão "preso" no tom escuro. */
+.kit__card:has(:focus-visible) { background: var(--kit-cartao-ativo); }
+@media (hover: hover) {
+  .kit__card:hover { background: var(--kit-cartao-ativo); }
+}
+/* A prévia mostra a peça sobre o fundo certo. O raio acompanha o do cartão. */
+.kit__previa {
+  display: grid; place-items: center;
+  aspect-ratio: var(--kit-proporcao);
+  border-radius: calc(var(--r-l) - var(--kit-borda));
+  background: var(--kit-fundo);
+}
+/* A prévia verde tem a cor do fundo da seção: um fio marca onde ela termina. */
+.kit__previa[data-fundo='jade'] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); }
+.kit__arte { display: block; width: var(--kit-arte); height: auto; }
+/* Só para a forma aparecer: o fio fica em volta do ícone, não faz parte dele. */
+.kit__previa[data-contorno] .kit__arte {
+  border-radius: var(--kit-raio-icone);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--off) 16%, transparent);
+}
+
+.kit__texto { padding: 16px 12px 0; }
+.kit__nome { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.kit__nota { margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--kit-apoio); }
+.kit__acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding: 18px 12px 12px; }
+
+/* Ações pequenas: sem o salto do botão padrão; ao passar o mouse, a cor inverte. */
+.kit__acao {
+  gap: 7px; min-height: 34px; padding: 0 13px;
+  box-shadow: inset 0 0 0 1px var(--kit-contorno);
+}
+.kit__acao:hover { transform: none; box-shadow: inset 0 0 0 1px var(--kit-contorno); }
+@media (hover: hover) {
+  .kit__acao:hover { background: var(--ink); color: var(--off); box-shadow: inset 0 0 0 1px var(--ink); }
+}
+.kit__acao:active { transform: scale(0.96); } /* resposta ao toque */
+.kit__glifo { flex: none; display: block; }
+/* Cartão estreito: as três ações não cabem numa linha. Viram um bloco de ponta a
+   ponta, com os dois formatos em cima e a cópia embaixo. */
+@container (max-width: 279px) {
+  .kit__acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kit__copiar { grid-column: 1 / -1; }
+}
+
+/* Copiar e "feito" dividem o mesmo lugar. */
+.kit__troca { position: relative; flex: none; width: 16px; height: 16px; }
+.kit__troca .kit__glifo { position: absolute; inset: 0; transition: opacity 0.2s, transform 0.4s var(--ease-out); }
+.kit__glifo--feito { opacity: 0; transform: scale(0.5); }
+.is-feito .kit__glifo--copiar { opacity: 0; transform: scale(0.5); }
+.is-feito .kit__glifo--feito { opacity: 1; transform: none; }
+
+/* ---------- Extras ----------
+   Cinco fichas na mesma superfície dos cartões: três arquivos em cima, dois atalhos embaixo. */
+.kit__fichas {
+  grid-column: 4 / -1;
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--kit-vao);
+}
+.kit__ficha-item { grid-column: span 2; }
+.kit__ficha-item--larga { grid-column: span 3; }
+.kit__ficha {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  width: 100%; min-height: 80px; padding: 16px 16px 16px 20px;
+  border: 0; border-radius: var(--r-m); cursor: pointer;
+  background: var(--kit-cartao); color: var(--fg);
+  font: inherit; text-align: left; text-decoration: none;
+  transition: background-color 0.35s;
+}
+.kit__ficha-texto { display: grid; gap: 4px; min-width: 0; }
+.kit__ficha-nome { font-size: 16px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.kit__ficha-info { font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--kit-apoio); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kit__amostras { display: flex; gap: 5px; padding: 2px 1px; }
+.kit__amostras i {
+  display: block; width: 14px; height: 14px; border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent);
+}
+.kit__ficha-selo {
+  flex: none; display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--kit-contorno);
+  transition: background-color 0.3s, color 0.3s, box-shadow 0.3s, transform 0.25s var(--ease-out);
+}
+.kit__ficha:active .kit__ficha-selo { transform: scale(0.92); } /* resposta ao toque */
+.kit__glifo--fora { transition: transform 0.35s var(--ease-out); }
+@media (hover: hover) {
+  .kit__ficha:hover { background: var(--kit-cartao-ativo); }
+  .kit__ficha:hover .kit__ficha-selo { background: var(--ink); color: var(--off); box-shadow: inset 0 0 0 1px var(--ink); }
+  .kit__ficha:hover .kit__glifo--fora { transform: translate(1.5px, -1.5px); } /* a seta aponta para fora: o link abre em outra aba */
+}
+
+/* ---------- Telas médias: o título vai para cima da lista ---------- */
+@media (max-width: 1199px) {
+  .kit__chamada, .kit__lista, .kit__fichas { grid-column: 1 / -1; }
+  .kit__rotulo {
+    grid-column: 1 / -1; position: static;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+    margin-bottom: clamp(20px, 3vh, 28px);
+  }
+}
+@media (max-width: 899px) {
+  .kit__fichas { grid-template-columns: minmax(0, 1fr); }
+  .kit__ficha-item { grid-column: auto; }
+}
+
+/* ---------- Telas estreitas ----------
+   Símbolo e ícone viram linhas: prévia pequena à esquerda, texto ao lado e as
+   ações embaixo, de ponta a ponta. O logotipo continua em cartão alto: a
+   assinatura nunca aparece abaixo dos 120 px de largura. */
+@media (max-width: 759px) {
+  .kit__lista--symbol, .kit__lista--icon { grid-template-columns: minmax(0, 1fr); --kit-proporcao: 1; }
+  .kit__lista--symbol { --kit-arte: 40%; }
+  .kit__lista--icon { --kit-arte: 54%; }
+  .kit__lista--symbol .kit__card, .kit__lista--icon .kit__card {
+    display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 10px 14px;
+  }
+  .kit__lista--symbol .kit__texto, .kit__lista--icon .kit__texto { padding: 0 8px 0 0; }
+  .kit__lista--symbol .kit__acoes, .kit__lista--icon .kit__acoes { grid-column: 1 / -1; margin-top: 0; padding: 0 4px 4px; }
+}
+@media (max-width: 619px) {
+  .kit__lista--lockup { grid-template-columns: minmax(0, 1fr); }
+  .kit__baixar { flex: 1 1 100%; justify-content: space-between; }
+}
+/* Área de toque de 44 px. */
+@media (max-width: 900px), (pointer: coarse) {
+  .kit__acao { min-height: 44px; padding: 0 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kit__card, .kit__ficha, .kit__ficha-selo, .kit__troca .kit__glifo, .kit__glifo--fora { transition: none; }
+}

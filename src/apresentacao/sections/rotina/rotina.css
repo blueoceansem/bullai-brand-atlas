@@ -1,0 +1,73 @@
+/* "Na rotina de quem analisa": mosaico de fotos da plataforma em uso. */
+
+/* Grade de 12 colunas. As fotos de pé (celular, tablet) ocupam 4 colunas e as deitadas,
+   8; numa mesma linha as duas têm a mesma altura (a foto de pé é recortada pelo meio). */
+.rotina__grade {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 24px);
+}
+.rotina__foto { margin: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.rotina__quadro {
+  position: relative; overflow: hidden;
+  border-radius: var(--r-l);
+  background: var(--ink-deep);
+  border: 1px solid var(--rule);
+}
+.rotina__img {
+  display: block; width: 100%; height: 100%; max-width: none;
+  object-fit: cover;
+  will-change: transform;
+}
+.rotina__selo {
+  position: absolute; left: 14px; bottom: 14px;
+  padding: 6px 10px; border-radius: 999px;
+  background: rgba(12, 15, 14, 0.66);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: rgba(244, 247, 246, 0.78);
+  font-size: 11px;
+}
+.rotina__legenda { font-size: var(--fs-small); font-weight: 500; color: var(--fg-muted); }
+
+/* linha 1: notebook (8) + celular (4); linha 2: tablet (4) + monitor (8);
+   linha 3: reunião de ponta a ponta, em formato de cinema; linha 4: e-mail (8) + nota (4) */
+.rotina__foto--notebook { grid-column: 1 / span 8; }
+.rotina__foto--celular { grid-column: 9 / span 4; }
+.rotina__foto--tablet { grid-column: 1 / span 4; }
+.rotina__foto--monitor { grid-column: 5 / span 8; }
+.rotina__foto--reuniao { grid-column: 1 / -1; }
+.rotina__foto--reuniao .rotina__quadro { aspect-ratio: 21 / 9; }
+.rotina__foto--reuniao .rotina__img { object-position: 50% 42%; }
+.rotina__foto--email { grid-column: 1 / span 8; }
+.rotina__foto--notebook .rotina__quadro,
+.rotina__foto--monitor .rotina__quadro,
+.rotina__foto--email .rotina__quadro { aspect-ratio: 16 / 9; }
+/* a foto de pé acompanha a altura da vizinha: o quadro estica e a foto cobre. A imagem fica
+   fora do fluxo para não empurrar a altura da linha (quem dita a altura é a foto deitada). */
+.rotina__foto--celular .rotina__quadro,
+.rotina__foto--tablet .rotina__quadro { flex: 1; min-height: 240px; }
+.rotina__foto--celular .rotina__img,
+.rotina__foto--tablet .rotina__img { position: absolute; inset: 0; }
+.rotina__foto--celular .rotina__img { object-position: 50% 38%; }
+.rotina__foto--tablet .rotina__img { object-position: 50% 45%; }
+
+.rotina__nota {
+  grid-column: 9 / span 4;
+  align-self: end;
+  display: grid; gap: 12px;
+  padding: clamp(20px, 2vw, 32px);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+.rotina__nota-texto { font-size: var(--fs-body); line-height: 1.6; color: var(--fg-muted); }
+
+/* Celular: uma coluna; as fotos de pé aparecem inteiras. No tablet (a partir de 641 px) a
+   grade é a do desktop: em coluna única, cada foto de pé ocupava a tela inteira do iPad. */
+@media (max-width: 640px) {
+  .rotina__grade { grid-template-columns: minmax(0, 1fr); }
+  .rotina__foto, .rotina__nota { grid-column: 1 / -1; }
+  .rotina__foto--celular .rotina__quadro,
+  .rotina__foto--tablet .rotina__quadro { flex: none; aspect-ratio: 1856 / 2304; }
+  .rotina__foto--reuniao .rotina__quadro { aspect-ratio: 16 / 9; }
+}

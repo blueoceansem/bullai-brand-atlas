@@ -1,0 +1,270 @@
+/* =====================================================================
+   Seção "simbolo" · Capítulo 02: construção e conceito do símbolo
+
+   Três arranjos, pela largura:
+     até 900 px       pilha: cabeçalho, desenho, ideias em lista, construção
+     901 a 1279 px    duas colunas; as ideias em linha, embaixo do desenho
+     1280 px ou mais  duas colunas; cada ideia na altura do seu ponto no desenho
+   A classe .is-scene (posta pelo JS) liga a cena presa, de uma janela de altura.
+   ===================================================================== */
+.simbolo {
+  --simbolo-vh: 100vh;
+  --simbolo-1vh: calc(var(--simbolo-vh) / 100); /* 1% da altura da janela, na mesma medida do palco */
+  --simbolo-gap: clamp(24px, 3.4vw, 64px); /* entre o texto e o desenho */
+  --simbolo-idea-fs: 20px;
+  --simbolo-idea-lh: 1.25;
+  --simbolo-idea-text: var(--fs-body);
+  --simbolo-squeeze: 0px; /* quanto os respiros da coluna de texto cedem; só a cena presa liga (ver .is-scene) */
+}
+@supports (height: 100svh) {
+  .simbolo { --simbolo-vh: 100svh; }
+}
+
+/* ---------- Pilha (base) ---------- */
+.simbolo__grid {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  row-gap: clamp(40px, 7 * var(--simbolo-1vh), 64px);
+}
+.simbolo__head { margin-bottom: 0; }
+.simbolo__title span { display: block; } /* uma ideia por linha: "Três ideias," / "um só símbolo." */
+.simbolo__lead { margin-top: var(--s-6); text-wrap: pretty; }
+
+.simbolo__draw {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  row-gap: clamp(32px, 5 * var(--simbolo-1vh), 48px);
+}
+.simbolo__figure {
+  position: relative;
+  width: min(100%, 560px); margin-inline: auto;
+  aspect-ratio: 966 / 1000;
+}
+/* Luz jade do palco, atrás do desenho (é do fundo: nada é aplicado ao símbolo) */
+.simbolo__glow {
+  position: absolute; left: 50%; top: 50%;
+  height: 84%; aspect-ratio: 1; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--jade) 13%, transparent), color-mix(in srgb, var(--jade) 4%, transparent) 58%, transparent);
+  pointer-events: none;
+}
+.simbolo__svg {
+  --u: 1.7; /* unidades do desenho por px de tela; o JS mantém em dia */
+  /* 1 px de tela, em unidades do desenho, já descontada a aproximação da câmera */
+  --px: calc(var(--u) / var(--simbolo-zoom, 1));
+  position: relative; display: block; width: 100%; height: 100%;
+}
+
+/* Guias */
+.simbolo__guide { fill: none; stroke: var(--off); }
+.simbolo__guide--primaria { stroke-width: calc(1.5px * var(--px)); stroke-opacity: 0.18; }
+.simbolo__guide--secundaria {
+  stroke-width: calc(1px * var(--px)); stroke-opacity: 0.13;
+  stroke-dasharray: calc(5px * var(--px)) calc(5px * var(--px));
+}
+
+/* Símbolo: só preenchimento chapado, traço e opacidade */
+.simbolo__part {
+  fill: var(--jade);
+  stroke: var(--jade); stroke-width: calc(2px * var(--px)); stroke-linejoin: round; stroke-opacity: 0;
+}
+
+/* Marcadores das ideias: linha fina jade com um ponto na ponta */
+.simbolo__bracket, .simbolo__leader { fill: none; stroke: var(--jade); stroke-width: calc(1.5px * var(--px)); }
+.simbolo__dot {
+  r: calc(3.5px * var(--px));
+  fill: var(--off);
+  /* anel preto: separa o ponto do verde quando ele cai em cima do símbolo */
+  stroke: var(--ink); stroke-width: calc(5px * var(--px)); paint-order: stroke fill;
+}
+
+/* Ideias em lista: a mesma linha com ponto, deitada sobre o fio que separa os itens */
+.simbolo__ideas {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--s-6);
+}
+.simbolo__idea { position: relative; padding-top: var(--s-5); border-top: 1px solid var(--rule); }
+.simbolo__idea::before {
+  content: ''; position: absolute; left: 0; top: -1px;
+  width: 56px; height: 1px; background: var(--accent);
+}
+.simbolo__idea::after {
+  content: ''; position: absolute; left: 0; top: -4px;
+  width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+}
+.simbolo__idea-title {
+  margin: 0;
+  font-size: var(--simbolo-idea-fs); font-weight: 700; line-height: var(--simbolo-idea-lh); letter-spacing: -0.015em;
+}
+.simbolo__idea-text {
+  margin-top: var(--s-2); max-width: 36em;
+  font-size: var(--simbolo-idea-text); line-height: 1.55; color: var(--fg-muted);
+  text-wrap: balance; /* textos curtos: linhas de comprimento parecido, sem palavra sozinha no fim */
+}
+
+/* Bloco "Construção" */
+.simbolo__build-label { margin: 0 0 var(--s-3); }
+.simbolo__build-text {
+  max-width: 40em;
+  font-size: var(--fs-body); line-height: 1.6; color: var(--fg-muted);
+  text-wrap: pretty;
+}
+
+/* Indicador de etapas: só existe na cena presa */
+.simbolo__steps { display: none; }
+
+@media (max-width: 600px) {
+  /* no celular o desenho vai de borda a borda: as guias cruzam a tela */
+  .simbolo__figure { width: calc(100% + 2 * var(--pad)); margin-inline: calc(var(--pad) * -1); }
+}
+@media (min-width: 700px) {
+  /* a partir do tablet em pé as três ideias cabem lado a lado */
+  .simbolo__ideas { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-5); }
+}
+@media (max-width: 900px) {
+  .simbolo__marks { display: none; }
+}
+@media (max-width: 1279.98px) {
+  .simbolo__leader, .simbolo__dot { display: none; }
+}
+
+/* ---------- Duas colunas ---------- */
+@media (min-width: 901px) {
+  .simbolo {
+    --simbolo-idea-fs: 16px;
+    --simbolo-idea-text: 13px;
+    /* respiros da coluna de texto: seguem a altura da janela e cedem com --simbolo-squeeze */
+    --simbolo-head-gap: calc(clamp(12px, 2.6 * var(--simbolo-1vh), 28px) - 0.034 * var(--simbolo-squeeze));
+    --simbolo-mid-gap: calc(clamp(16px, 3.4 * var(--simbolo-1vh), 32px) - 0.055 * var(--simbolo-squeeze));
+    --simbolo-steps-gap: calc(clamp(14px, 3 * var(--simbolo-1vh), 32px) - 0.045 * var(--simbolo-squeeze));
+  }
+  .simbolo__grid {
+    grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+    /* o cabeçalho fica no alto e o bloco de construção embaixo; o meio absorve a sobra */
+    grid-template-rows: auto minmax(var(--simbolo-mid-gap), 1fr) auto auto;
+    column-gap: var(--simbolo-gap); row-gap: 0;
+  }
+  .simbolo__head { grid-area: 1 / 1; container-type: inline-size; }
+  .simbolo__draw { grid-area: 1 / 2 / -1 / -1; align-self: center; }
+  .simbolo__build { grid-area: 3 / 1; }
+  .simbolo__steps { grid-area: 4 / 1; }
+
+  /* o texto encolhe com a altura da janela para a coluna inteira caber numa tela */
+  .simbolo__head .eyebrow { margin-bottom: var(--simbolo-head-gap); }
+  .simbolo__title {
+    font-size: clamp(30px, 3.6vw, 60px);
+    /* acompanha a largura da coluna: cada linha do título cabe sempre inteira */
+    font-size: clamp(30px, min(13.6cqi, 7.6 * var(--simbolo-1vh)), 88px);
+    line-height: 1.04; letter-spacing: -0.035em;
+  }
+  .simbolo__lead {
+    margin-top: var(--simbolo-head-gap);
+    font-size: clamp(15px, min(1.38vw, 2.3 * var(--simbolo-1vh)), 22px);
+  }
+  .simbolo__build-text { font-size: clamp(13px, min(1.02vw, 1.75 * var(--simbolo-1vh)), 16px); }
+
+  /* sem cena: desenho e linha de ideias numa janela de altura; em janela muito baixa ele para de encolher */
+  .simbolo__figure { width: min(100%, max(300px, calc((var(--simbolo-vh) - var(--nav-h) - 260px) * 0.966))); }
+  .simbolo__idea-text { line-height: 1.5; }
+}
+
+/* ---------- Ideias ancoradas no desenho ---------- */
+@media (min-width: 1280px) {
+  .simbolo {
+    --simbolo-label-w: clamp(200px, 15.4vw, 288px);
+    /* O corpo dos rótulos segue a largura da janela e também a altura: a distância entre os
+       pontos de ancoragem vem da altura do desenho, e numa janela larga e baixa eles se encostavam. */
+    --simbolo-idea-fs: clamp(16px, min(1.3vw, 2.8 * var(--simbolo-1vh)), 21px);
+    --simbolo-idea-text: clamp(13px, min(0.96vw, 2.05 * var(--simbolo-1vh)), 15px);
+    /* sem cena: o desenho cabe numa janela de altura, mas não fica mais baixo do que os três rótulos pedem */
+    --simbolo-fig-h: max(452px, calc(var(--simbolo-vh) - var(--nav-h) - 64px));
+  }
+  .simbolo__draw { grid-template-columns: minmax(0, 1fr) var(--simbolo-label-w); row-gap: 0; align-items: center; }
+  .simbolo__figure {
+    justify-self: end; margin: 0; width: min(100%, calc(var(--simbolo-fig-h) * 0.966));
+    /* Câmera da cena (--simbolo-cam vai de 1 a 0 com a rolagem): durante a construção o desenho
+       fica maior e no centro da coluna; depois recua para o lugar final, ao lado dos rótulos. */
+    --simbolo-zoom: calc(1 + (var(--simbolo-zoom-max, 1) - 1) * var(--simbolo-cam, 0));
+    transform: translateX(calc(var(--simbolo-shift-max, 0px) * var(--simbolo-cam, 0))) scale(var(--simbolo-zoom));
+  }
+  /* a coluna dos rótulos tem a altura do desenho: o topo de cada um é o --y do seu ponto */
+  .simbolo__ideas { display: block; position: relative; align-self: stretch; }
+  .simbolo__idea {
+    position: absolute; top: var(--y); left: 0; right: 0;
+    /* a primeira linha do título fica centrada na linha que vem do desenho */
+    margin-top: calc(var(--simbolo-idea-fs) * var(--simbolo-idea-lh) / -2);
+    padding: 0 0 0 16px; border: 0;
+  }
+  .simbolo__idea::before, .simbolo__idea::after { content: none; }
+  .simbolo__idea-text { margin-top: var(--s-1); line-height: 1.46; }
+}
+
+/* ---------- Cena presa ---------- */
+.simbolo.is-scene {
+  /* respiro de cima: começa onde acaba o véu do menu da casca (--nav-safe) e cresce com a janela */
+  --simbolo-top: clamp(var(--nav-safe), 11 * var(--simbolo-1vh) + 36px, var(--nav-safe) + 30px);
+  --simbolo-bottom: clamp(16px, 9 * var(--simbolo-1vh) - 34px, 64px);
+  /* janela baixa (menos de 735 px): o texto tem tamanho mínimo e o respiro de cima não encolhe,
+     então os respiros entre os blocos da coluna de texto cedem mais depressa */
+  --simbolo-squeeze: clamp(0px, 735px - var(--simbolo-vh), 115px);
+  --simbolo-fig-h: calc(var(--simbolo-vh) - var(--simbolo-top) - var(--simbolo-bottom));
+  /* o palco encosta no topo da janela ao prender; embaixo, completa o respiro normal de uma seção */
+  padding-block: 0 clamp(40px, 8 * var(--simbolo-1vh), 104px);
+}
+.simbolo.is-scene .simbolo__stage {
+  box-sizing: border-box; height: var(--simbolo-vh);
+  padding: var(--simbolo-top) 0 var(--simbolo-bottom);
+  /* em janela muito alta o conteúdo para de esticar e fica no centro */
+  display: grid; grid-template-rows: minmax(0, 940px); align-content: center;
+}
+.simbolo.is-scene .simbolo__grid { width: 100%; height: 100%; }
+
+@media (min-width: 901px) and (max-width: 1279.98px) {
+  /* o desenho ocupa o que sobra acima da linha de ideias */
+  .simbolo.is-scene .simbolo__draw { align-self: stretch; grid-template-rows: minmax(0, 1fr) auto; }
+  .simbolo.is-scene .simbolo__figure { width: 100%; height: 100%; aspect-ratio: auto; }
+}
+
+.simbolo.is-scene .simbolo__steps {
+  --simbolo-step-h: clamp(24px, 3.6 * var(--simbolo-1vh), 34px);
+  position: relative; display: grid; justify-items: start;
+  list-style: none; margin: var(--simbolo-steps-gap) 0 0; padding: 0;
+}
+@media (pointer: coarse) and (min-height: 800px) and (max-width: 1279.98px), (pointer: coarse) and (min-height: 860px) {
+  /* toque (tablet deitado): alvos de 44 px quando a janela tem altura para isso */
+  .simbolo.is-scene .simbolo__steps { --simbolo-step-h: 44px; }
+}
+/* trilho: a parte jade cresce com a rolagem (--simbolo-progress vem do JS) */
+.simbolo__steps::before, .simbolo__steps::after {
+  content: ''; position: absolute; left: 3px; width: 1px;
+  top: calc(var(--simbolo-step-h) / 2); bottom: calc(var(--simbolo-step-h) / 2);
+}
+.simbolo__steps::before { background: var(--rule); }
+.simbolo__steps::after {
+  background: var(--accent);
+  transform-origin: 50% 0; transform: scaleY(var(--simbolo-progress, 0));
+}
+.simbolo__step {
+  /* flex de bloco: o <li> fica com a altura exata do botão (em linha sobrava a folga da linha de base) */
+  position: relative; display: flex; align-items: center; gap: 16px;
+  height: var(--simbolo-step-h); padding: 0 10px 0 0;
+  border: 0; border-radius: 6px; background: none; cursor: pointer;
+  font-size: clamp(13px, 0.98vw, 15px); font-weight: 500;
+  color: var(--fg-faint); /* etapa ainda por vir: apagada, mas com contraste de texto */
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.35s var(--ease-out);
+}
+.simbolo__step::before { /* nó do trilho */
+  content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--bg); box-shadow: inset 0 0 0 1px var(--fg-faint);
+  transition: background-color 0.35s, box-shadow 0.35s;
+}
+.simbolo__step.is-done { color: var(--fg-muted); }
+.simbolo__step.is-done::before { background: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.simbolo__step[aria-current] { color: var(--fg); }
+@media (hover: hover) {
+  /* só com mouse: no toque o "hover" ficaria preso na última etapa tocada */
+  .simbolo__step:hover { color: var(--fg); }
+}
+.simbolo__step[aria-current]::before {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+}

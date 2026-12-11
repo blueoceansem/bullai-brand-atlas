@@ -1,0 +1,209 @@
+/* =====================================================================
+   03 · Logotipo
+   Bloco A: palco com as quatro versões da assinatura (cortina por clip-path).
+   Bloco B: o símbolo sozinho, nas versões do ícone e na escala.
+   ===================================================================== */
+.logotipo {
+  /* borda de 1 px para o preto suave não se confundir com o fundo da página */
+  --logotipo-borda: color-mix(in srgb, var(--off) 14%, transparent);
+  /* respiro entre a borda do palco e o que fica nos cantos */
+  --logotipo-margem: clamp(18px, 2.1vw, 36px);
+}
+
+/* ---------- Cabeçalho ----------
+   Rótulo e título andam juntos na metade esquerda. O texto de apoio alinha pela base do
+   título em qualquer largura (aqui o rótulo não ocupa uma linha só dele, como nas outras
+   seções) e começa na mesma vertical da terceira aba: a metade do palco mais o recuo das legendas. */
+.logotipo .logotipo__head { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0; align-items: end; margin-bottom: clamp(28px, 4.6vh, 56px); }
+.logotipo .logotipo__head .eyebrow { margin-bottom: clamp(14px, 2.4vh, 28px); }
+.logotipo__lead { padding-left: calc(var(--logotipo-margem) - 5px); text-wrap: pretty; }
+
+/* ---------- Palco ---------- */
+.logotipo__visor { display: grid; gap: clamp(10px, 1.5vh, 16px); }
+/* O recorte arredondado vai duas vezes (overflow e clip-path): alguns navegadores deixam
+   escapar pelos cantos um filho que está sendo recortado e animado. */
+.logotipo__palco {
+  position: relative; overflow: hidden; isolation: isolate;
+  height: clamp(340px, 60vh, 660px);
+  border-radius: var(--r-l);
+  clip-path: inset(0 round var(--r-l));
+}
+
+/* Uma camada por versão, todas no mesmo lugar: só o recorte (clip-path) muda. */
+.logotipo__camada {
+  --apoio: color-mix(in srgb, var(--tinta) 70%, transparent);
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  background: var(--fundo); color: var(--tinta);
+  will-change: clip-path;
+}
+.logotipo__camada[data-fundo='jade'] { --apoio: color-mix(in srgb, var(--tinta) 82%, transparent); }
+/* As camadas são retângulos cheios (quem arredonda é o palco): assim a de baixo não vaza
+   pelos cantos. A borda do preto suave é desenhada à parte, já com o raio do palco. */
+.logotipo__camada[data-fundo='ink']::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  border-radius: var(--r-l);
+  box-shadow: inset 0 0 0 1px var(--logotipo-borda);
+}
+
+/* A assinatura fica no centro, sempre do mesmo tamanho. O teto em altura protege palcos baixos. */
+.logotipo__marca { display: block; width: min(52%, 760px); height: auto; max-height: 54%; }
+
+.logotipo__contador {
+  position: absolute; top: var(--logotipo-margem); left: var(--logotipo-margem);
+  font-size: var(--fs-label); font-weight: 600; line-height: 1; letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums; color: var(--apoio);
+}
+.logotipo__legenda {
+  position: absolute; left: var(--logotipo-margem); right: var(--logotipo-margem); bottom: var(--logotipo-margem);
+  display: flex; align-items: baseline; justify-content: space-between; gap: 6px 32px;
+}
+.logotipo__nome {
+  margin: 0;
+  font-size: clamp(20px, 1.75vw, 30px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em;
+}
+.logotipo__uso { font-size: var(--fs-body); line-height: 1.4; color: var(--apoio); text-align: right; }
+
+/* ---------- Abas ---------- */
+.logotipo__abas {
+  position: relative; padding: 6px;
+  border: 1px solid var(--rule); border-radius: var(--r-m);
+}
+.logotipo__lista { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+/* O marcador desliza por baixo das abas (posição e tamanho vêm do JS). */
+.logotipo__marcador {
+  position: absolute; top: 0; left: 0; pointer-events: none;
+  border-radius: calc(var(--r-m) - 6px);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--off) 8%, transparent);
+  will-change: transform;
+}
+/* O recuo da aba (7 px = borda + respiro da caixa) alinha a amostra com a legenda do palco. */
+.logotipo__aba {
+  position: relative;
+  display: flex; align-items: center; gap: 12px;
+  min-height: clamp(44px, 5.8vh, 52px); padding: 8px 16px 8px calc(var(--logotipo-margem) - 7px);
+  border: 0; border-radius: calc(var(--r-m) - 6px); background: none; cursor: pointer;
+  font-size: 14px; font-weight: 600; line-height: 1.2; text-align: left;
+  color: var(--fg-muted);
+  transition: color 0.3s, background-color 0.3s;
+  -webkit-tap-highlight-color: transparent; /* no toque, quem responde é o marcador */
+}
+.logotipo__aba:hover, .logotipo__aba[aria-selected='true'] { color: var(--fg); }
+/* o anel de foco fica rente à aba: com o recuo padrão ele encostava na borda da caixa */
+.logotipo__aba:focus-visible { outline-offset: 1px; }
+.logotipo__aba:hover:not([aria-selected='true']) { background-color: color-mix(in srgb, var(--off) 4%, transparent); }
+
+/* Amostra das cores da versão: fundo, ponto (símbolo) e traço (nome). */
+.logotipo__amostra {
+  flex: none; display: flex; align-items: center; justify-content: center; gap: 3px;
+  width: 38px; height: 24px; border-radius: 8px;
+  background: var(--fundo);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--off) 16%, transparent);
+}
+.logotipo__amostra i { display: block; height: 7px; border-radius: 4px; }
+.logotipo__amostra i:first-child { width: 7px; background: var(--simbolo); }
+.logotipo__amostra i:last-child { width: 13px; background: var(--nome); }
+
+/* ---------- Cena presa (o JS liga em telas largas) ----------
+   Cabeçalho, palco e abas cabem juntos em 100vh. O respiro de cima é o mesmo das outras
+   seções (o de .sec), para o cabeçalho começar na mesma altura delas; em janelas baixas
+   ele para em 96 px, logo abaixo do menu fixo, e os outros respiros encolhem primeiro. */
+.logotipo--presa { padding-top: 0; }
+.logotipo--presa .logotipo__cena {
+  height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(96px, 13vh, 168px) 0 clamp(18px, calc(8vh - 38px), 44px);
+}
+.logotipo--presa .logotipo__head { flex: none; margin-bottom: clamp(20px, calc(9vh - 42px), 48px); }
+.logotipo--presa .logotipo__titulo { font-size: clamp(40px, min(5.4vw, 9vh), 104px); }
+.logotipo--presa .logotipo__visor {
+  flex: 1 1 0; min-height: 0; max-height: 760px;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.logotipo--presa .logotipo__palco { height: auto; min-height: 0; }
+
+/* ---------- Bloco B: símbolo e ícone ---------- */
+.logotipo__simbolo {
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(32px, 5vw, 96px); align-items: start;
+  margin-top: clamp(72px, 12vh, 150px); padding-top: clamp(40px, 6vh, 72px);
+  border-top: 1px solid var(--rule);
+}
+.logotipo__simbolo-texto { display: grid; gap: clamp(20px, 3vh, 32px); }
+
+/* Quatro ícones numa linha, do primeiro ao último encostados nas bordas da coluna. */
+.logotipo__icones {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 16px;
+}
+.logotipo__icone { display: grid; gap: 14px; justify-items: start; align-content: start; }
+.logotipo__icone-arte {
+  position: relative; display: block;
+  width: clamp(120px, 12vw, 200px); aspect-ratio: 1;
+}
+.logotipo__icone-arte svg { display: block; width: 100%; height: 100%; }
+/* O ícone preto suave ganha uma borda fina, no mesmo raio do quadrado (14,5% do lado). */
+.logotipo__icone[data-fundo='ink'] .logotipo__icone-arte::after {
+  content: ''; position: absolute; inset: 0;
+  border-radius: var(--logotipo-raio-icone);
+  box-shadow: inset 0 0 0 1px var(--logotipo-borda);
+}
+
+.logotipo__escala { margin-top: clamp(40px, 6vh, 72px); }
+.logotipo .logotipo__rotulo { margin: 0 0 clamp(20px, 3vh, 28px); }
+/* Os tamanhos ficam alinhados pela base, sobre uma linha fina. */
+.logotipo__degraus {
+  position: relative;
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px clamp(20px, 2.6vw, 44px);
+}
+.logotipo__degraus::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 28px;
+  height: 1px; background: var(--rule);
+}
+.logotipo__degrau { display: grid; gap: 24px; justify-items: start; }
+.logotipo__degrau-arte { display: block; flex: none; }
+.logotipo__degrau-arte svg { display: block; width: 100%; height: 100%; }
+.logotipo__degrau-medida {
+  font-size: var(--fs-label); font-weight: 600; line-height: 16px; letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums; color: var(--fg-muted); white-space: nowrap;
+}
+
+/* ---------- Telas médias: o bloco B empilha ---------- */
+@media (max-width: 1099px) {
+  .logotipo__simbolo { grid-template-columns: 1fr; }
+  .logotipo__icones { justify-content: start; column-gap: clamp(20px, 4vw, 48px); }
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 900px) {
+  .logotipo .logotipo__head { grid-template-columns: minmax(0, 1fr); }
+  .logotipo__lead { padding-left: 0; }
+  .logotipo__palco { height: clamp(340px, 88vw, 440px); }
+  .logotipo__marca { width: min(68%, 760px); }
+  .logotipo__legenda { flex-direction: column; align-items: flex-start; }
+  .logotipo__uso { text-align: left; }
+  .logotipo__lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .logotipo__aba { min-height: 52px; padding-right: 10px; gap: 10px; font-size: 13px; }
+}
+@media (max-width: 600px) {
+  .logotipo__icones { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+  .logotipo__icone { justify-items: stretch; }
+  .logotipo__icone-arte { width: 100%; }
+  .logotipo__degraus::after { display: none; }
+  .logotipo__degrau { gap: 12px; }
+}
+/* Telas estreitas: "Monocromática" não quebra, então a aba aperta o que está em volta do nome. */
+@media (max-width: 400px) {
+  .logotipo__aba { padding-left: 9px; padding-right: 6px; gap: 8px; font-size: clamp(12px, 3.34vw, 13px); }
+  .logotipo__amostra { width: 32px; height: 22px; border-radius: 7px; }
+  .logotipo__amostra i { height: 6px; }
+  .logotipo__amostra i:first-child { width: 6px; }
+  .logotipo__amostra i:last-child { width: 11px; }
+}
+@media (max-width: 359px) {
+  .logotipo__lista { grid-template-columns: 1fr; }
+  /* 120, 64, 32 e 16 px cabem na mesma linha: o menor não fica sozinho na de baixo */
+  .logotipo__degraus { column-gap: 12px; }
+}

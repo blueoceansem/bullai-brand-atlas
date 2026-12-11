@@ -1,0 +1,36 @@
+BULLAI · KIT DA MARCA
+Versão 2.0 · 2026
+
+O QUE TEM AQUI
+  logo/      Assinatura horizontal (símbolo + nome), em SVG e PNG
+  simbolo/   Símbolo isolado, em SVG e PNG
+  icone/     Ícone (quadrado arredondado) e favicons
+  cores/     Cores da marca em CSS e JSON
+
+QUAL VERSÃO DO LOGO USAR
+  bullai-logo-principal       Principal. Fundos escuros. É a versão preferencial.
+  bullai-logo-positiva        Principal positiva. Fundos claros e documentos.
+  bullai-logo-mono-clara      Monocromática clara. Fotografias e fundos escuros.
+  bullai-logo-mono-escura     Monocromática escura. Sobre o verde jade e fundos claros.
+
+CORES
+  Verde jade     #26B99A   RGB 38 185 154   CMYK 79 0 17 27
+  Preto suave    #141716   RGB 20 23 22   CMYK 13 0 4 91
+  Grafite        #252B29   RGB 37 43 41   CMYK 14 0 5 83
+  Branco suave   #F4F7F6   RGB 244 247 246   CMYK 1 0 0 3
+
+REGRAS RÁPIDAS
+  Área de proteção: deixe ao redor da marca um espaço igual à altura do "u" do logotipo.
+  Tamanho mínimo:
+    Logotipo principal: 120 px de largura (digital), 30 mm de largura (impresso)
+    Símbolo: 24 px de altura (digital), 8 mm de altura (impresso)
+    Ícone · favicon: 16 × 16 px (digital), 6 mm (impresso)
+  Não distorça, não rotacione, não troque as cores, não aplique sombras, brilhos
+  ou degradês, não reorganize os elementos e não aplique sobre fundos sem contraste.
+  Verde jade sobre branco suave tem contraste de 2,3:1: use só em grafismos, nunca em texto.
+
+TIPOGRAFIA
+  Manrope (gratuita): https://fonts.google.com/specimen/Manrope
+
+Use SVG sempre que possível: ele não perde qualidade em nenhum tamanho.
+Os PNG têm fundo transparente.

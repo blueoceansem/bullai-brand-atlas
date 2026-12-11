@@ -1,0 +1,142 @@
+/* =====================================================================
+   Encerramento (tema escuro, última seção da página)
+
+   Uma tela inteira, tudo centralizado: espaço do ícone 3D, frase, versão e,
+   no pé, a volta ao início. A casca lê a posição de .fecho__slot para pousar
+   o ícone: nem ele nem os elementos que o contêm recebem transform ou animação
+   (quem se move é o que está ao lado: a luz, a frase, a versão e o pé).
+   ===================================================================== */
+.sec.fecho {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  padding-top: clamp(92px, 12vh, 132px);    /* o menu fixo ocupa 76 px */
+  padding-bottom: clamp(20px, 3.4vh, 36px);
+  overflow: hidden;                          /* a luz não passa da seção */
+}
+
+/* Malha hexagonal, como no hero. As duas imagens vêm do JS. */
+.fecho__malha, .fecho__foco { position: absolute; inset: 0; pointer-events: none; }
+.fecho__malha { background-repeat: repeat; }
+/* Base: discreta, só em volta do ícone. */
+.fecho__malha--base {
+  opacity: 0.11;
+  -webkit-mask-image: radial-gradient(64% 58% at 50% 38%, #000 0%, transparent 74%);
+  mask-image: radial-gradient(64% 58% at 50% 38%, #000 0%, transparent 74%);
+}
+/* Foco: a mesma malha em verde jade, acesa ao redor do ponteiro. Fica dentro da mesma
+   região da base, então nunca passa por trás da linha da versão nem do pé (texto
+   pequeno); a 70%, a frase branca segue acima de 3:1 onde um traço cruza uma letra. */
+.fecho__foco {
+  -webkit-mask-image: radial-gradient(64% 58% at 50% 38%, #000 0%, #000 34%, transparent 74%);
+  mask-image: radial-gradient(64% 58% at 50% 38%, #000 0%, #000 34%, transparent 74%);
+}
+.fecho__malha--foco {
+  opacity: 0;
+  -webkit-mask-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, 40%), #000 0%, rgba(0, 0, 0, 0.35) 40%, transparent 72%);
+  mask-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, 40%), #000 0%, rgba(0, 0, 0, 0.35) 40%, transparent 72%);
+  transition: opacity 0.6s;
+}
+.fecho.is-pointer .fecho__malha--foco { opacity: 0.7; }
+
+.fecho__inner {
+  position: relative; flex: 1; width: 100%;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+}
+.fecho__centro {
+  flex: 1; width: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+
+/* ---------- Ícone ---------- */
+.fecho__palco { position: relative; margin-bottom: clamp(28px, 5.4vh, 60px); }
+.fecho__slot {
+  position: relative;
+  width: clamp(140px, min(24vh, 46vw), 260px); aspect-ratio: 1;
+}
+/* Luz jade: a única luz da marca, atrás do ícone. */
+.fecho__luz {
+  position: absolute; inset: -105%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(38, 185, 154, 0.3), rgba(38, 185, 154, 0.1) 46%, rgba(38, 185, 154, 0));
+}
+/* Ícone estático: só aparece quando o navegador não tem WebGL (a casca marca o body).
+   Sem o halo do ícone 3D, a luz de trás fica um pouco mais forte. */
+.fecho__fallback { display: none; width: 100%; height: 100%; }
+body.no-3d .fecho__fallback { display: block; }
+body.no-3d .fecho__luz {
+  background: radial-gradient(closest-side, rgba(38, 185, 154, 0.42), rgba(38, 185, 154, 0.13) 46%, rgba(38, 185, 154, 0));
+}
+
+/* ---------- Frase ---------- */
+.sec__title.fecho__frase {
+  font-size: clamp(38px, min(6.1vw, 10.4vh), 108px);
+  line-height: 1; letter-spacing: -0.045em;
+}
+.fecho__frase em { display: block; }
+/* Janela de cada palavra. O respiro (compensado pela margem) evita cortar a perna
+   do "g", a vírgula e o que o espaçamento negativo empurra para fora da caixa. */
+.fecho__palavra {
+  display: inline-block; overflow: hidden; vertical-align: bottom;
+  padding: 0.06em 0.05em 0.16em; margin: -0.06em -0.05em -0.16em;
+}
+.fecho__palavra > span { display: inline-block; will-change: transform; }
+
+.label.fecho__versao {
+  margin-top: clamp(20px, 3.6vh, 36px);
+  color: var(--fg-muted); /* o tom mais apagado (45%) fica abaixo do AA nesse corpo */
+}
+/* Se a linha precisar quebrar, nunca começa por um ponto de separação. */
+.fecho__versao span { white-space: nowrap; }
+@media (max-width: 360px) {
+  .label.fecho__versao { letter-spacing: 0.08em; } /* cabe numa linha só até os 320 px */
+}
+
+/* ---------- Pé ---------- */
+.fecho__pe {
+  display: flex; align-items: center; justify-content: center; gap: clamp(20px, 3vw, 40px);
+  margin-top: clamp(24px, 4vh, 44px);
+  font-size: 14px; font-weight: 500; line-height: 1.2; color: var(--fg-muted);
+}
+.fecho__voltar {
+  display: inline-flex; align-items: center; gap: 12px;
+  min-height: 44px; padding-right: 6px; border-radius: 999px;
+  color: var(--fg); font-weight: 600; text-decoration: none;
+}
+.fecho__voltar-selo {
+  flex: none; display: grid; place-items: center;
+  width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 26%, transparent);
+  transition: background-color 0.3s, color 0.3s, box-shadow 0.3s, transform 0.25s var(--ease-out);
+}
+.fecho__voltar:active .fecho__voltar-selo { transform: scale(0.92); } /* resposta ao toque */
+.fecho__voltar-selo svg { display: block; }
+@media (hover: hover) {
+  .fecho__voltar:hover .fecho__voltar-selo { background: var(--jade); color: var(--ink); box-shadow: inset 0 0 0 1px var(--jade); }
+  .fecho__voltar:hover .fecho__voltar-selo svg { animation: fecho-subir 0.8s; }
+}
+/* A seta sai por cima e volta por baixo, dentro do círculo. */
+@keyframes fecho-subir {
+  0% { transform: translateY(0); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  36% { transform: translateY(-26px); animation-timing-function: step-end; }
+  37% { transform: translateY(26px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  100% { transform: translateY(0); }
+}
+/* Linha fina entre os dois itens. */
+.fecho__site { position: relative; padding-left: clamp(20px, 3vw, 40px); }
+.fecho__site::before {
+  content: ''; position: absolute; left: 0; top: 50%; width: 1px; height: 16px; margin-top: -8px;
+  background: var(--rule);
+}
+
+/* ---------- Telas estreitas: a frase quebra em três linhas e os dois itens empilham ---------- */
+@media (max-width: 520px) {
+  .sec__title.fecho__frase { font-size: clamp(36px, 12vw, 56px); }
+  .fecho__pe { flex-direction: column; gap: 6px; }
+  .fecho__site { padding-left: 0; }
+  .fecho__site::before { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fecho__malha--foco, .fecho__voltar-selo { transition: none; }
+  .fecho__voltar:hover .fecho__voltar-selo svg { animation: none; }
+}

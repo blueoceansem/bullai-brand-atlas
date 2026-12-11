@@ -1,0 +1,441 @@
+/* =====================================================================
+   07 · Aplicações · A marca em uso
+   Padrão (celular, janela baixa, "reduzir movimento" ou sem JS): pilha vertical.
+   .aplicacoes--h (o JS põe em tela larga): palco de 100vh preso e trilho horizontal.
+   ===================================================================== */
+.aplicacoes {
+  /* margem lateral do palco: a mesma do .sec__inner (largura máxima de 1680px) */
+  --aplicacoes-edge: max(var(--pad), calc((100vw - 1680px) / 2));
+  --aplicacoes-panel: min(80vw, 150vh, 1540px);
+  --aplicacoes-gap: min(4vw, 80px);
+  --aplicacoes-ink-soft: color-mix(in srgb, var(--ink) 72%, transparent);
+  --aplicacoes-ink-rule: color-mix(in srgb, var(--ink) 10%, transparent);
+  /* a única sombra da seção: curta e suave, só para o que está por cima de outra peça */
+  --aplicacoes-shadow: 0 24px 48px -28px color-mix(in srgb, var(--ink-deep) 80%, transparent);
+}
+
+/* ---------- Pilha vertical (padrão) ---------- */
+.aplicacoes__track { display: grid; gap: clamp(72px, 12vh, 136px); }
+.aplicacoes__panel {
+  display: grid;
+  grid-template-columns: clamp(248px, 27%, 400px) minmax(0, 1fr);
+  gap: clamp(24px, 2.6vw, 48px);
+}
+
+/* Coluna de texto: número no alto, legenda no pé, alinhada à base da peça */
+.aplicacoes__text {
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-6);
+  padding-top: 18px; border-top: 1px solid var(--rule);
+}
+.aplicacoes__num {
+  font-size: 13px; font-weight: 600; letter-spacing: 0.16em; font-variant-numeric: tabular-nums;
+  color: var(--accent-text);
+}
+.aplicacoes__title {
+  margin: 0 0 clamp(12px, 1.8vh, 20px);
+  font-size: clamp(28px, 2.6vw, 46px); font-weight: 800; line-height: 1.04; letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.aplicacoes__caption .sec__text { text-wrap: pretty; }
+.aplicacoes__nb { white-space: nowrap; } /* "e-mail" e "letra-caixa" não quebram no hífen */
+
+/* ---------- Peça: superfície de raio 28 px com borda quase invisível ---------- */
+.aplicacoes__piece {
+  position: relative; margin: 0; overflow: hidden; isolation: isolate;
+  aspect-ratio: 16 / 11;
+  border-radius: var(--r-l);
+  background: var(--surface);
+}
+.aplicacoes__piece::after {
+  content: ''; position: absolute; inset: 0; z-index: 6; pointer-events: none;
+  border-radius: inherit; box-shadow: inset 0 0 0 1px var(--rule);
+}
+/* Cena montada: as medidas internas seguem o tamanho da própria peça (unidades cq). */
+.aplicacoes__piece--cena { container-type: size; }
+.aplicacoes__piece--cena::before {
+  /* luz jade: a única luz da cena */
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(64% 78% at var(--aplicacoes-light, 88% 0%), color-mix(in srgb, var(--jade) 22%, transparent), transparent 70%);
+}
+
+/* ---------- Peças móveis ----------
+   O GSAP só anima estes números; cada peça monta o próprio `transform` com eles, então o
+   repouso é sempre o do CSS. Os valores são declarados em cada peça de propósito: variável
+   é herdada, e a de uma peça-mãe não pode vazar para a filha. */
+.aplicacoes__foto, .aplicacoes__browser, .aplicacoes__browser-page, .aplicacoes__tab,
+.aplicacoes__item, .aplicacoes__slot, .aplicacoes__quadro {
+  --aplicacoes-dx: 0px;  /* desvio de profundidade no trilho horizontal */
+  --aplicacoes-dy: 0px;  /* o mesmo na pilha vertical; e a rolagem do site dentro da janela */
+  --aplicacoes-rise: 0%; /* assentamento ao entrar, em % da própria altura */
+}
+.aplicacoes__foto, .aplicacoes__browser, .aplicacoes__browser-page, .aplicacoes__tab,
+.aplicacoes__item, .aplicacoes__quadro {
+  transform: translate(var(--aplicacoes-dx), calc(var(--aplicacoes-dy) + var(--aplicacoes-rise)));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aplicacoes__foto, .aplicacoes__browser, .aplicacoes__browser-page, .aplicacoes__tab,
+  .aplicacoes__item, .aplicacoes__slot, .aplicacoes__quadro { will-change: transform; }
+}
+
+/* 01 e 06 · Foto que ocupa a peça inteira (e a dos cartões, dentro do quadro dela) */
+.aplicacoes__piece--foto { background: var(--ink-deep); }
+.aplicacoes__foto {
+  /* 5% de sobra em cada lado para a imagem deslizar dentro da moldura */
+  position: absolute; left: -5%; top: -5%; width: 110%; height: 110%; max-width: none;
+  object-fit: cover; object-position: 50% 44%;
+}
+
+/* 06 · Recepção: o corte fica sempre dentro da parede de pedra. A foto cobre a peça pela altura
+   (com a sobra do paralaxe) e, em peça mais larga, passa a crescer pela largura. Nos dois casos
+   aparecem no máximo 67,5% da largura da foto: os vãos escuros ao lado da parede nunca entram
+   como uma tira na borda. O centro da parede fica a 49,25% da largura da foto. */
+.aplicacoes__piece--recepcao { container-type: size; }
+.aplicacoes__piece--recepcao .aplicacoes__foto {
+  --aplicacoes-foto-h: max(110cqh, 82.65cqw);
+  --aplicacoes-foto-w: calc(var(--aplicacoes-foto-h) * 2400 / 1339);
+  left: calc(50cqw - var(--aplicacoes-foto-w) * 0.4925); top: calc((100cqh - var(--aplicacoes-foto-h)) / 2);
+  width: var(--aplicacoes-foto-w); height: var(--aplicacoes-foto-h);
+}
+
+/* 07 · Evento: o estande fica no centro da foto; corte pelo meio, um pouco acima (a parede) */
+.aplicacoes__piece--evento .aplicacoes__foto { object-position: 50% 42%; }
+
+/* Selo "Simulação": a legenda das fotos ilustrativas, num canto. Mora na moldura e não na
+   imagem, então fica parado enquanto a foto desliza. Na peça inteira, o recuo de 16 px deixa
+   a curva da pílula (raio de 12 px) concêntrica com o canto da moldura (raio de 28 px). */
+.aplicacoes__selo {
+  position: absolute; left: var(--aplicacoes-selo-inset, 16px); bottom: var(--aplicacoes-selo-inset, 16px); z-index: 2;
+  /* 0,14em a menos à direita: é o espaço que o espaçamento entre letras deixa depois da última */
+  padding: 6px calc(10px - 0.14em) 6px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--ink-deep) 66%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  line-height: 1; color: var(--fg-muted);
+}
+
+/* 02 · Janela de navegador + aba */
+.aplicacoes__browser {
+  position: absolute; left: 7cqw; top: 10cqh; width: 76cqw; height: 70cqh;
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: min(18px, 3cqw);
+  background: var(--off); color: var(--ink);
+  font-size: clamp(11px, 1.7cqw, 15px);
+}
+.aplicacoes__browser-bar {
+  flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  height: 3.1em; padding: 0 1.25em;
+  border-bottom: 1px solid var(--aplicacoes-ink-rule);
+}
+.aplicacoes__browser-dots { display: flex; gap: 0.5em; }
+.aplicacoes__browser-dots i {
+  width: 0.72em; height: 0.72em; border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.aplicacoes__browser-url {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
+  min-width: 18em; padding: 0.42em 1.4em; border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  font-size: 0.86em; font-weight: 500; line-height: 1.3; color: var(--aplicacoes-ink-soft);
+}
+.aplicacoes__browser-url svg { width: 1.05em; height: 1.05em; flex: none; }
+.aplicacoes__browser-view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.aplicacoes__browser-page { display: block; width: 100%; height: auto; }
+.aplicacoes__tab {
+  position: absolute; right: 6cqw; bottom: 8cqh; width: 38cqw;
+  border-radius: clamp(10px, 1.8cqw, 16px); overflow: hidden;
+  box-shadow: var(--aplicacoes-shadow);
+}
+.aplicacoes__tab img { display: block; width: 100%; height: auto; }
+
+/* 03 · Leque de posts (quatro, simétrico em torno do centro) */
+.aplicacoes__piece--redes { --aplicacoes-light: 50% 100%; }
+.aplicacoes__fan {
+  position: absolute; inset: 0;
+  --aplicacoes-post: min(36cqw, 64cqh);
+  --aplicacoes-spread: 31%; /* quanto cada passo do leque se afasta ao abrir (somado aos 8% de recolhido) */
+}
+.aplicacoes__slot {
+  position: absolute; left: 50%; top: 50%; z-index: 2;
+  width: var(--aplicacoes-post); aspect-ratio: 4 / 5;
+  margin: calc(var(--aplicacoes-post) * -0.625) 0 0 calc(var(--aplicacoes-post) * -0.5);
+  /* quem deixa a frente só desce de camada depois de encolher */
+  transition: z-index 0s linear 0.3s, --aplicacoes-tilt 0.7s var(--ease-out);
+}
+/* Geometria do leque, toda no slot (um giro só, sem contragiro no filho, para a borda sair lisa):
+   --aplicacoes-lado  posição no leque (-1,5 e 1,5 nas pontas, -0,5 e 0,5 no miolo), no style do slot;
+   --aplicacoes-open  0 = recolhido no centro, 1 = aberto (anda com a rolagem);
+   --aplicacoes-tilt  1 = recuado e girado, 0 = na frente: reto e em tamanho cheio;
+   --aplicacoes-alto  as pontas ficam um pouco mais baixas, como cartas na mão;
+   dx e dy            desvio de profundidade (ver "Peças móveis").
+   O tilt é registrado como número para ter transição própria: o `transform` do slot muda a
+   cada quadro da rolagem e não pode levar transição. Sem suporte a @property, a troca é seca. */
+@property --aplicacoes-tilt { syntax: '<number>'; inherits: false; initial-value: 1; }
+.aplicacoes__slot {
+  --aplicacoes-open: 1; --aplicacoes-tilt: 1; --aplicacoes-alto: 0.5%;
+  transform:
+    translate(calc(var(--aplicacoes-lado) * (8% + var(--aplicacoes-open) * var(--aplicacoes-spread)) + var(--aplicacoes-dx)), calc(var(--aplicacoes-alto) + var(--aplicacoes-dy)))
+    rotate(calc(var(--aplicacoes-open) * var(--aplicacoes-tilt) * var(--aplicacoes-lado) * 2.6deg))
+    scale(calc(1 - var(--aplicacoes-tilt) * 0.08));
+}
+.aplicacoes__slot--ponta { z-index: 1; --aplicacoes-alto: 3%; }
+.aplicacoes__slot.is-front { --aplicacoes-tilt: 0; }
+/* peça estreita: posts maiores e leque mais fechado */
+@container (max-width: 520px) {
+  .aplicacoes__fan { --aplicacoes-post: min(40cqw, 60cqh); --aplicacoes-spread: 27%; }
+}
+.aplicacoes__slot.is-front { z-index: 4; transition-delay: 0s; }
+.aplicacoes__post {
+  position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0;
+  border-radius: calc(var(--aplicacoes-post) * 0.045); overflow: hidden;
+  background: var(--surface-2); cursor: pointer;
+  transition: transform 0.7s var(--ease-out), box-shadow 0.5s;
+  -webkit-tap-highlight-color: transparent;
+}
+/* só o post da frente projeta sombra (a mesma, suave, do cartão da aba) */
+.aplicacoes__slot.is-front .aplicacoes__post { box-shadow: var(--aplicacoes-shadow); }
+.aplicacoes__post img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.aplicacoes__post::before, .aplicacoes__post::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+}
+.aplicacoes__post::before { z-index: 1; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--off) 10%, transparent); }
+/* véu: quem está atrás escurece um pouco */
+.aplicacoes__post::after { background: var(--ink); opacity: 0.08; transition: opacity 0.5s; }
+.aplicacoes__slot.is-front .aplicacoes__post::after { opacity: 0; }
+
+/* 04 · Papelaria */
+.aplicacoes__piece--papelaria { --aplicacoes-light: 100% 0%; }
+.aplicacoes__desk {
+  position: absolute; inset: 0;
+  /* a altura limita o cartão para sobrar um respiro entre ele e a assinatura */
+  --aplicacoes-card: min(50cqw, 76cqh - 52px);
+  --aplicacoes-sig: calc(var(--aplicacoes-card) * 0.92);
+}
+.aplicacoes__item { position: absolute; display: grid; gap: 12px; }
+.aplicacoes__item--card { left: 8cqw; top: 10cqh; width: var(--aplicacoes-card); }
+.aplicacoes__item--mail { right: 8cqw; bottom: 10cqh; width: var(--aplicacoes-sig); }
+.aplicacoes__item-label {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  white-space: nowrap; /* em peça pequena o rótulo passa um pouco da largura do item, mas não quebra */
+  color: var(--fg-muted);
+}
+.aplicacoes__item-hint svg { display: block; width: 16px; height: 16px; }
+
+/* Cartão de visita (90 × 50 mm). Os textos são em `em`: escalam com a largura do cartão.
+   As linhas miúdas têm piso de 9 px (no cartão e na assinatura), para não virarem um risco
+   quando a peça é pequena (celular, 1280 × 720). O piso cede em peça muito pequena (janela
+   baixa), onde 9 px não caberiam: o segundo limite, em `em`, é o maior que ainda cabe. */
+.aplicacoes__bcard {
+  display: block; width: 100%; aspect-ratio: 90 / 50; padding: 0; border: 0;
+  border-radius: calc(var(--aplicacoes-card) * 0.03);
+  background: none; cursor: pointer; text-align: left;
+  font-size: calc(var(--aplicacoes-card) / 28); line-height: 1.3;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A perspectiva vai no próprio elemento que gira (função perspective()), e não na propriedade
+   `perspective` do botão. O desenho é o mesmo, mas não depende de cada motor repassar a
+   perspectiva do <button> ao conteúdo dele (em alguns, o conteúdo fica numa caixa anônima). */
+.aplicacoes__bcard-in {
+  --aplicacoes-depth: calc(var(--aplicacoes-card) * 3.2);
+  position: relative; display: block; width: 100%; height: 100%; border-radius: inherit;
+  transform: perspective(var(--aplicacoes-depth)) rotateY(0deg);
+  transform-style: preserve-3d;
+  transition: transform 0.8s var(--ease-in-out);
+}
+.aplicacoes__bcard[aria-pressed='true'] .aplicacoes__bcard-in { transform: perspective(var(--aplicacoes-depth)) rotateY(180deg); }
+.aplicacoes__face {
+  position: absolute; inset: 0; overflow: hidden; border-radius: inherit;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.aplicacoes__face--front {
+  display: grid; place-items: center;
+  background:
+    radial-gradient(90% 130% at 100% 0%, color-mix(in srgb, var(--jade) 26%, transparent), transparent 62%),
+    var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--off) 9%, transparent);
+}
+.aplicacoes__face-logo { width: 46%; height: auto; }
+.aplicacoes__face--back {
+  transform: rotateY(180deg);
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+  padding: 2em;
+  background: var(--off); color: var(--ink);
+}
+.aplicacoes__face-symbol { width: auto; height: 2.9em; color: var(--jade); }
+.aplicacoes__face-lines { display: grid; gap: 0.18em; font-size: max(0.82em, min(9px, 1.02em)); color: var(--aplicacoes-ink-soft); }
+.aplicacoes__face-name { font-size: 1.46em; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.aplicacoes__face-role { margin-bottom: 1em; }
+/* colunata: as três barras do fuste, com a do meio mais alta e vão de meia barra entre elas */
+.aplicacoes__colunata { position: absolute; right: 2em; bottom: 2em; display: flex; align-items: flex-end; gap: 0.36em; }
+.aplicacoes__colunata i { width: 0.72em; height: 2.3em; border-radius: 0.1em; background: var(--jade); }
+.aplicacoes__colunata i:nth-child(2) { height: 2.9em; }
+
+/* Assinatura de e-mail */
+.aplicacoes__sig {
+  padding: 1.5em; border-radius: calc(var(--aplicacoes-sig) * 0.035);
+  background: var(--off); color: var(--ink);
+  font-size: calc(var(--aplicacoes-sig) / 27); line-height: 1.3;
+}
+.aplicacoes__sig-body {
+  display: grid; gap: 0.55em; padding-bottom: 1.2em; margin-bottom: 1.2em;
+  border-bottom: 1px solid var(--aplicacoes-ink-rule);
+}
+.aplicacoes__sig-body i { width: 62%; height: 0.5em; border-radius: 999px; background: var(--aplicacoes-ink-rule); }
+.aplicacoes__sig-body i:nth-child(2) { width: 38%; }
+.aplicacoes__sig-row { display: flex; align-items: stretch; gap: 1em; }
+.aplicacoes__sig-icon { flex: none; width: 3.6em; height: 3.6em; }
+.aplicacoes__sig-rule { flex: none; width: 2px; border-radius: 2px; background: var(--jade); }
+.aplicacoes__sig-lines {
+  display: grid; align-content: center; gap: 0.14em;
+  font-size: max(0.86em, min(9px, 0.98em)); white-space: nowrap; color: var(--aplicacoes-ink-soft);
+}
+.aplicacoes__sig-name { font-size: 1.34em; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+
+/* Peça estreita ou alta: cartão e assinatura empilham no centro */
+@container (max-aspect-ratio: 5 / 4) {
+  .aplicacoes__desk {
+    --aplicacoes-card: min(80cqw, 70cqh);
+    --aplicacoes-sig: var(--aplicacoes-card);
+    display: grid; align-content: center; justify-content: center; gap: clamp(20px, 5cqh, 36px);
+  }
+  .aplicacoes__item { position: static; }
+}
+
+/* 05 · Impressos: a foto dos cartões e, por cima do canto dela, a da pasta.
+   O conjunto é rígido: tudo se mede em --aplicacoes-u, e o conjunto (88u × 61u) fica no centro
+   da peça. Assim a pasta cobre sempre o mesmo canto da foto, seja qual for a proporção da peça:
+   a pedra vazia e a ponta lisa de um cartão, longe das duas assinaturas. */
+.aplicacoes__piece--impressos { --aplicacoes-light: 0% 100%; --aplicacoes-selo-inset: 12px; }
+.aplicacoes__quadro {
+  /* a unidade mora no quadro, e não na peça: uma consulta de contêiner não alcança o próprio contêiner */
+  --aplicacoes-u: min(0.988cqw, 1.377cqh);
+  position: absolute; margin: 0; overflow: hidden;
+  border-radius: min(18px, calc(var(--aplicacoes-u) * 2.4));
+  background: var(--ink-deep);
+}
+.aplicacoes__quadro::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--off) 10%, transparent);
+}
+.aplicacoes__quadro--cartoes {
+  left: calc(50cqw - var(--aplicacoes-u) * 44); top: calc(50cqh - var(--aplicacoes-u) * 30.5);
+  width: calc(var(--aplicacoes-u) * 76); height: calc(var(--aplicacoes-u) * 44);
+}
+/* a pilha de cartões começa perto da borda esquerda da foto: o corte fica todo à direita */
+.aplicacoes__quadro--cartoes .aplicacoes__foto { object-position: 0% 50%; }
+.aplicacoes__quadro--pasta {
+  left: calc(50cqw + var(--aplicacoes-u) * 14); top: calc(50cqh - var(--aplicacoes-u) * 6.5);
+  width: calc(var(--aplicacoes-u) * 30); height: calc(var(--aplicacoes-u) * 37);
+  box-shadow: var(--aplicacoes-shadow);
+}
+/* Recorte da foto da pasta: a altura da imagem é --aplicacoes-zoom vezes a do quadro, e o ponto
+   (--aplicacoes-cx, --aplicacoes-cy) da foto fica no centro dele. Mostra a pasta e a caneta sobre
+   a madeira e deixa de fora a borda do computador, no pé da foto. */
+.aplicacoes__quadro-img {
+  --aplicacoes-zoom: 1.14; --aplicacoes-cx: 0.512; --aplicacoes-cy: 0.4385;
+  position: absolute; left: 50%; top: 50%;
+  width: auto; height: calc(var(--aplicacoes-zoom) * 100%); max-width: none; aspect-ratio: 2400 / 1339;
+  transform: translate(calc(var(--aplicacoes-cx) * -100%), calc(var(--aplicacoes-cy) * -100%));
+}
+/* Peça quase quadrada (janela entre 901 e 1100 px): a foto dos cartões em cima e a da pasta
+   descendo pelo canto (conjunto de 88u × 95u). */
+@container (max-aspect-ratio: 5 / 4) {
+  .aplicacoes__quadro { --aplicacoes-u: min(1cqw, 0.905cqh); }
+  .aplicacoes__quadro--cartoes {
+    left: calc(50cqw - var(--aplicacoes-u) * 44); top: calc(50cqh - var(--aplicacoes-u) * 47.5);
+    width: calc(var(--aplicacoes-u) * 88); height: calc(var(--aplicacoes-u) * 51);
+  }
+  .aplicacoes__quadro--pasta {
+    left: calc(50cqw - var(--aplicacoes-u) * 4); top: calc(50cqh - var(--aplicacoes-u) * 11.5);
+    width: calc(var(--aplicacoes-u) * 48); height: calc(var(--aplicacoes-u) * 59);
+  }
+}
+/* Peça alta (celular): a pasta cresce (conjunto de 88u × 107u) e passa a começar onde o selo da
+   foto dos cartões terminava; por isso esse selo sobe para o canto de cima. */
+@container (max-aspect-ratio: 9 / 10) {
+  .aplicacoes__quadro { --aplicacoes-u: min(1cqw, 0.8037cqh); }
+  .aplicacoes__quadro--cartoes { top: calc(50cqh - var(--aplicacoes-u) * 53.5); }
+  .aplicacoes__quadro--pasta {
+    left: calc(50cqw - var(--aplicacoes-u) * 10); top: calc(50cqh - var(--aplicacoes-u) * 12.5);
+    width: calc(var(--aplicacoes-u) * 54); height: calc(var(--aplicacoes-u) * 66);
+  }
+  .aplicacoes__quadro--cartoes .aplicacoes__selo { top: var(--aplicacoes-selo-inset); bottom: auto; }
+}
+
+/* ---------- Indicador do trilho (só existe no palco preso) ---------- */
+.aplicacoes__hud { display: none; align-items: center; gap: 20px; }
+.aplicacoes__count {
+  display: flex; gap: 0.5em;
+  font-size: 13px; font-weight: 600; line-height: 1.4; letter-spacing: 0.14em; font-variant-numeric: tabular-nums;
+  color: var(--fg-faint);
+}
+.aplicacoes__count-now { height: 1.4em; overflow: hidden; color: var(--fg); }
+.aplicacoes__count-strip {
+  display: flex; flex-direction: column;
+  transform: translateY(calc(var(--aplicacoes-i, 0) * -1.4em));
+  transition: transform 0.6s var(--ease-out);
+}
+.aplicacoes__bar { position: relative; flex: 1; height: 2px; overflow: hidden; border-radius: 2px; background: var(--rule); }
+/* --aplicacoes-n = número de painéis (vem do HTML): o preenchimento começa com o 1º trecho cheio */
+.aplicacoes__bar-fill {
+  position: absolute; inset: 0; background: var(--jade);
+  transform-origin: 0 50%; transform: scaleX(calc(1 / var(--aplicacoes-n)));
+}
+/* cortes que dividem a barra em trechos, um por painel */
+.aplicacoes__bar i {
+  position: absolute; top: 0; bottom: 0; left: calc(var(--aplicacoes-k) / var(--aplicacoes-n) * 100%);
+  width: 6px; margin-left: -3px; background: var(--bg);
+}
+
+/* ---------- Palco preso e trilho horizontal ---------- */
+/* o palco cuida do próprio respiro; depois dele sobra só uma folga até a próxima seção */
+.sec.aplicacoes--h { padding: 0 0 clamp(40px, 7vh, 88px); }
+.aplicacoes--h .aplicacoes__stage {
+  max-width: none; height: 100vh; height: 100svh;
+  /* o trilho ocupa a altura que sobra, até 780px; em janela mais alta o conjunto fica no centro */
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 780px) auto;
+  align-content: center;
+  row-gap: clamp(20px, 3.4vh, 40px);
+  /* em cima, o palco começa onde acaba o véu do menu fixo (--nav-safe): o rótulo do capítulo
+     não fica escurecido por ele */
+  padding: clamp(var(--nav-safe), 11.6vh, 128px) 0 clamp(24px, 4vh, 44px);
+}
+/* Cabeçalho compacto: título e texto de apoio numa linha só, na mesma linha de base */
+.aplicacoes--h .aplicacoes__head {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: clamp(10px, 1.8vh, 20px) clamp(20px, 2.4vw, 44px);
+  margin: 0; padding: 0 var(--aplicacoes-edge);
+}
+.aplicacoes--h .aplicacoes__head .eyebrow { flex: 0 0 100%; }
+.aplicacoes--h .aplicacoes__head .sec__title { font-size: clamp(36px, min(4.4vw, 7.2vh), 80px); }
+.aplicacoes--h .aplicacoes__viewport {
+  display: flex; align-items: center; min-width: 0; min-height: 0;
+  /* clip (e não hidden): o foco num painel distante não pode rolar este contêiner */
+  overflow: hidden; overflow: clip visible;
+}
+.aplicacoes--h .aplicacoes__track {
+  flex: none; display: flex; gap: var(--aplicacoes-gap);
+  width: max-content; height: 100%;
+  padding: 0 var(--aplicacoes-edge);
+  will-change: transform;
+}
+.aplicacoes--h .aplicacoes__panel { flex: none; width: var(--aplicacoes-panel); grid-template-rows: minmax(0, 1fr); }
+.aplicacoes--h .aplicacoes__piece { aspect-ratio: auto; }
+.aplicacoes--h .aplicacoes__hud { display: flex; padding: 0 var(--aplicacoes-edge); }
+
+/* ---------- Celular ---------- */
+@media (max-width: 900px) {
+  .aplicacoes__track { gap: var(--s-8); }
+  .aplicacoes__panel { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+  .aplicacoes__text { justify-content: flex-start; gap: var(--s-5); }
+}
+@media (max-width: 600px) {
+  .aplicacoes__piece--foto { aspect-ratio: 4 / 3; }
+  .aplicacoes__piece--site { aspect-ratio: 12 / 11; }
+  .aplicacoes__piece--redes { aspect-ratio: 6 / 5; }
+  .aplicacoes__piece--papelaria { aspect-ratio: 8 / 9; }
+  .aplicacoes__piece--impressos { aspect-ratio: 4 / 5; }
+}
+
+/* ---------- Movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .aplicacoes__bcard-in, .aplicacoes__slot, .aplicacoes__post, .aplicacoes__post::after, .aplicacoes__count-strip { transition: none; }
+}

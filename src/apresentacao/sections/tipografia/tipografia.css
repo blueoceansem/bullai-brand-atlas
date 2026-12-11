@@ -1,0 +1,432 @@
+/* =====================================================================
+   05 · Tipografia (tema claro, a única seção clara do site)
+
+   Grade de 12 colunas. A abertura divide em 6 + 6; os blocos de baixo usam
+   3 colunas de rótulo + 9 de amostra, e a régua de pesos nasce nessa mesma
+   coluna 4, mesmo estando dentro do cartão.
+   ===================================================================== */
+#tipografia {
+  --tipografia-calha: clamp(16px, 1.667vw, 32px);
+  --tipografia-respiro: clamp(20px, 3vw, 48px);   /* margem interna do campo de provas */
+  --tipografia-entre: clamp(72px, 11vh, 136px);   /* distância entre os blocos */
+}
+
+.tipografia__grade {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--tipografia-calha);
+}
+
+/* ---------- Abertura ---------- */
+/* O "Aa" dá a altura da linha. A coluna de texto se estica do topo do "A" até a
+   linha de base: o rótulo alinha em cima, o botão assenta embaixo e a sobra de
+   espaço fica entre o título e o texto. */
+.tipografia__abertura { align-items: stretch; }
+
+.tipografia__aa {
+  grid-column: 1 / span 6;
+  align-self: end;
+  /* Apara a caixa de linha: topo na altura das maiúsculas, base na linha de base.
+     Métricas da Manrope: ascendente 1,066em e descendente 0,3em; com entrelinha 1,
+     a linha de base fica a 0,883em do topo e a altura das maiúsculas é 0,72em.
+     O −0,02em tira o recuo lateral do "A". */
+  margin: -0.163em 0 -0.117em -0.02em;
+  font-size: clamp(180px, 32vw, 580px);
+  font-weight: var(--tipografia-peso, 700); /* o mesmo valor do controle de peso, sempre */
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--fg);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tipografia__aa-jade { color: var(--accent); } /* grafismo: jade sobre claro nunca é texto de leitura */
+
+.tipografia__intro {
+  grid-column: 7 / -1;
+  display: flex; flex-direction: column; align-items: flex-start;
+  margin-top: -4px; /* as maiúsculas do rótulo ficam 4 px abaixo do topo da própria linha */
+}
+/* Respiros em vw, como o "Aa": a coluna cresce na mesma proporção dele e os dois
+   alinhamentos (topo e base) valem em qualquer altura de janela a partir de 1200 px. */
+.tipografia__intro .eyebrow { margin-bottom: 22px; }
+/* Margem óptica: o "M" nasce 0,07em recuado. Em corpo grande isso vira 5 px e o
+   título parece desalinhado do rótulo e do texto. */
+.tipografia__intro .sec__title { margin-left: -0.055em; }
+.tipografia__lead { margin-top: auto; padding-top: clamp(16px, 1.75vw, 28px); text-wrap: pretty; }
+.tipografia__acao { margin-top: clamp(24px, 2.6vw, 40px); }
+.tipografia__acao svg { transition: transform 0.35s var(--ease-out); }
+.tipografia__acao .btn:hover svg { transform: translate(2px, -2px); } /* a seta aponta para fora: o link abre em outra aba */
+
+/* ---------- Bloco 1 · Campo de provas ---------- */
+.tipografia__provas {
+  margin-top: var(--tipografia-entre);
+  padding: var(--tipografia-respiro);
+  border-radius: var(--r-l);
+}
+.tipografia__provas-topo {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 24px;
+}
+.tipografia__provas-titulo { margin: 0; }
+.tipografia__dica {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: var(--fs-small); font-weight: 500; color: var(--fg-muted);
+}
+/* O cursor de texto vai em jade (grafismo), a mesma cor do cursor que aparece ao clicar na amostra. */
+.tipografia__dica svg { flex: none; margin-left: -4px; color: var(--accent); } /* o desenho ocupa só o miolo da caixa de 16 px */
+
+/* A caixa reserva a altura do texto no tamanho máximo e o texto assenta embaixo,
+   como numa prateleira: quando a frase cresce, a letra encolhe (ou quebra em mais linhas)
+   para caber nessa reserva, e nada abaixo se move. */
+.tipografia__amostra-caixa {
+  --tipografia-amostra-teto: clamp(40px, 7vw, 128px);
+  --tipografia-amostra-piso: 24px; /* a letra não encolhe abaixo disto (lido no JS) */
+  --tipografia-amostra-linhas: 1;  /* quantas linhas no corpo máximo a caixa reserva */
+  --tipografia-amostra-base: clamp(20px, 4.4vh, 44px); /* distância até o filete do console */
+  position: relative;
+  display: flex; align-items: flex-end;
+  min-height: calc(var(--tipografia-amostra-teto) * (var(--tipografia-amostra-linhas) + 0.34));
+  margin: clamp(16px, 3.4vh, 36px) 0 var(--tipografia-amostra-base);
+  font-size: var(--tipografia-amostra, var(--tipografia-amostra-teto));
+  line-height: 1;
+}
+/* Três camadas com exatamente a mesma caixa de texto: o campo (o que se edita), o eco
+   (texto invisível que carrega o cursor em repouso) e o espelho de medição.
+   Margem negativa: o recuo lateral das maiúsculas retas (0,07em) some e o texto alinha
+   no olho com o rótulo de cima; o respiro interno evita cortar acentos, descendentes
+   e a última letra (que avança com o espaçamento negativo). */
+.tipografia__amostra-campo {
+  position: relative; flex: none;
+  width: calc(100% + 0.175em);
+  margin-left: -0.115em;
+}
+.tipografia__amostra,
+.tipografia__amostra-eco,
+.tipografia__amostra-medida {
+  display: block; box-sizing: border-box;
+  margin: 0; padding: 0.14em 0.06em 0.2em;
+  border: 0;
+  font-family: inherit; font-size: inherit; line-height: inherit;
+  /* declarado em cada camada, não herdado: herdado, o em viria resolvido em px pelo corpo
+     da caixa, e o espelho mediria os tamanhos candidatos com o espaçamento errado */
+  letter-spacing: -0.035em;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.tipografia__amostra {
+  width: 100%;
+  font-weight: var(--tipografia-peso, 700);
+  color: var(--fg); caret-color: var(--accent);
+  background: transparent; border-radius: 0; outline: none;
+  resize: none; overflow: hidden;
+  -webkit-appearance: none; appearance: none;
+}
+.tipografia__amostra::placeholder { color: var(--fg-faint); opacity: 1; }
+.tipografia__amostra-eco {
+  position: absolute; inset: 0;
+  font-weight: var(--tipografia-peso, 700);
+  color: transparent;
+  pointer-events: none; -webkit-user-select: none; user-select: none;
+}
+/* Cursor em repouso: um traço jade parado depois da última letra diz "aqui se escreve"
+   sem piscar. Ao clicar, some e o cursor de verdade (da mesma cor) assume. */
+.tipografia__cursor { position: relative; }
+.tipografia__cursor::after {
+  content: ''; position: absolute; left: 0.05em; top: 0.2em;
+  width: max(2px, 0.022em); height: 0.96em; border-radius: 1px;
+  background: var(--accent);
+  transition: opacity 0.2s;
+}
+/* :focus-within no pai, não :focus ~ irmão: com o irmão, o Safari não traz o traço de volta
+   quando o campo perde o foco por Enter ou Esc. */
+.tipografia__amostra-campo:focus-within .tipografia__cursor::after { opacity: 0; }
+.tipografia__amostra-medida {
+  position: absolute; left: 0; top: 0;
+  width: calc(100% + 0.175em - 2px); /* 2 px de folga: o campo nunca quebra antes do espelho */
+  font-size: var(--tipografia-amostra-teto);
+  font-weight: 800; /* o JS mede nos dois extremos do eixo */
+  visibility: hidden; pointer-events: none;
+}
+/* Sonda: a largura dela muda sem o texto mudar quando a fonte do texto chega depois
+   (outra parte da Manrope, ou a fonte do sistema). É o aviso para refazer o ajuste.
+   A caixa de fora tem tamanho zero e corta o conteúdo: a sonda nunca alarga a página. */
+.tipografia__amostra-sonda {
+  position: absolute; left: 0; top: 0; width: 0; height: 0;
+  overflow: hidden; visibility: hidden; pointer-events: none;
+}
+.tipografia__amostra-sonda span { display: inline-block; font-size: 40px; font-weight: 800; white-space: pre; }
+/* Campo sem moldura de formulário: um traço se desenha sobre o filete.
+   Claro ao passar o mouse (convite), cheio com o campo em foco. */
+.tipografia__amostra-caixa::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--tipografia-amostra-base) * -1 - 1px);
+  height: 2px; background: var(--fg); opacity: 0.28;
+  transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform 0.6s var(--ease-out), opacity 0.3s;
+}
+.tipografia__amostra-caixa:hover::after { transform: scaleX(1); }
+.tipografia__amostra-caixa:focus-within::after { transform: scaleX(1); opacity: 1; }
+
+/* Console: leitura à esquerda, trilho e régua de pesos à direita.
+   A primeira coluna é calculada para a régua nascer na coluna 4 da grade da página,
+   no mesmo eixo das amostras da tabela (100% aqui é a largura interna do cartão). */
+.tipografia__console {
+  --tipografia-valor: clamp(44px, 4.4vw, 72px); /* corpo do número */
+  display: grid; align-items: end;
+  grid-template-columns:
+    calc((100% + 2 * var(--tipografia-respiro) + var(--tipografia-calha)) / 4 - var(--tipografia-respiro) - var(--tipografia-calha))
+    minmax(0, 1fr);
+  column-gap: var(--tipografia-calha);
+  padding-top: clamp(20px, 3.6vh, 36px);
+  border-top: 1px solid var(--rule);
+}
+/* O número, o nome e os rótulos da régua dividem a mesma linha de base: a dos rótulos
+   fica 17 px acima do fim da régua; a do número, 0,117em acima do fim da própria linha. */
+.tipografia__leitura { margin-bottom: calc(17px - var(--tipografia-valor) * 0.117); }
+.tipografia__leitura-linha {
+  display: flex; align-items: baseline; gap: clamp(10px, 1vw, 14px);
+  margin-top: 10px; white-space: nowrap;
+}
+.tipografia__valor {
+  font-size: var(--tipografia-valor);
+  font-weight: var(--tipografia-peso, 700);
+  line-height: 1; letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums; /* a largura dos algarismos é a mesma em todos os pesos */
+  margin-left: -0.065em; /* o algarismo tabular nasce recuado: alinha no olho com o rótulo "Peso" */
+}
+.tipografia__nome { font-size: clamp(15px, 1.25vw, 19px); line-height: 1; }
+
+/* Trilho e régua dividem a mesma escala. As pontas do trilho recuam meia largura
+   do primeiro e do último rótulo (medidas no JS), então cada rótulo centra na sua
+   marca e o primeiro e o último encostam nas bordas da coluna. O campo é um polegar
+   mais largo que o trilho: o centro do polegar percorre exatamente de 0 a 100%. */
+.tipografia__controle {
+  --tipografia-polegar: 24px;
+  --tipografia-recuo-a: 46px;
+  --tipografia-recuo-z: 49px;
+  --tipografia-escala: calc(100% - var(--tipografia-recuo-a) - var(--tipografia-recuo-z));
+}
+.tipografia__faixa {
+  --tipografia-vazio: color-mix(in srgb, var(--fg) 48%, transparent); /* 3,2:1 sobre o branco do cartão */
+  /* O trilho em duas camadas, cada uma um bloco de cor recortado por tamanho e posição: em cima
+     a parte cheia, da ponta até o centro do polegar; embaixo o trilho todo. Sem paradas de
+     degradê: com cor de color-mix() ao lado de transparente, o Firefox desenhava além do fim. */
+  --tipografia-trilho:
+    linear-gradient(var(--fg), var(--fg))
+      calc(var(--tipografia-polegar) / 2) 0 / calc(var(--tipografia-fracao, 0.8333) * (100% - var(--tipografia-polegar))) 100% no-repeat,
+    linear-gradient(var(--tipografia-vazio), var(--tipografia-vazio))
+      center / calc(100% - var(--tipografia-polegar)) 100% no-repeat;
+  position: relative; z-index: 1; /* o polegar passa por cima das marcas */
+  display: block;
+  width: calc(var(--tipografia-escala) + var(--tipografia-polegar));
+  height: 44px;
+  margin: 0 0 0 calc(var(--tipografia-recuo-a) - var(--tipografia-polegar) / 2);
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-appearance: none; appearance: none;
+}
+.tipografia__faixa:focus-visible { outline: none; } /* o foco aparece no polegar */
+.tipografia__faixa::-webkit-slider-runnable-track { height: 2px; background: var(--tipografia-trilho); }
+.tipografia__faixa::-webkit-slider-thumb {
+  width: var(--tipografia-polegar); height: var(--tipografia-polegar);
+  margin-top: calc(1px - var(--tipografia-polegar) / 2);
+  border: 0; border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 0 3.5px, var(--fg) 4.5px); /* ponto de luz jade no centro */
+  box-shadow: 0 0 0 4px var(--surface);
+  cursor: grab;
+  transition: transform 0.25s var(--ease-out), box-shadow 0.2s;
+  -webkit-appearance: none; appearance: none;
+}
+.tipografia__faixa:hover::-webkit-slider-thumb { transform: scale(1.12); }
+.tipografia__faixa:active::-webkit-slider-thumb { transform: scale(1.2); cursor: grabbing; }
+.tipografia__faixa:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--surface), 0 0 0 6px var(--fg); }
+/* Firefox: o mesmo desenho. A parte cheia também sai do trilho, não do ::-moz-range-progress:
+   a largura dele é a fração do campo inteiro, e passa do centro do polegar. */
+.tipografia__faixa::-moz-range-track { height: 2px; background: var(--tipografia-trilho); }
+.tipografia__faixa::-moz-range-thumb {
+  width: var(--tipografia-polegar); height: var(--tipografia-polegar);
+  border: 0; border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 0 3.5px, var(--fg) 4.5px);
+  box-shadow: 0 0 0 4px var(--surface);
+  cursor: grab;
+  transition: transform 0.25s var(--ease-out), box-shadow 0.2s;
+}
+.tipografia__faixa:hover::-moz-range-thumb { transform: scale(1.12); }
+.tipografia__faixa:active::-moz-range-thumb { transform: scale(1.2); cursor: grabbing; }
+.tipografia__faixa:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--surface), 0 0 0 6px var(--fg); }
+
+/* Régua: os sete pesos são os rótulos da escala, cada um no próprio peso. */
+.tipografia__pesos { position: relative; height: 44px; margin-top: -4px; }
+.tipografia__peso {
+  position: absolute; top: 0; left: calc(var(--tipografia-recuo-a) + var(--i) / 6 * var(--tipografia-escala));
+  transform: translateX(-50%);
+  isolation: isolate; /* a pílula (::before, z-index −1) fica atrás do texto, não atrás do cartão */
+  height: 44px; padding: 0;
+  border: 0; border-radius: 999px; background: none;
+  font-size: 14px; line-height: 1; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg); cursor: pointer;
+  transition: color 0.25s;
+}
+.tipografia__peso::before { /* pílula: some no repouso, clareia ao passar o mouse, enche no peso atual */
+  content: ''; position: absolute; inset: 7px -12px; z-index: -1;
+  border-radius: 999px; background: transparent;
+  transform: scale(0.94);
+  transition: background-color 0.25s, transform 0.35s var(--ease-out), box-shadow 0.2s;
+}
+.tipografia__peso::after { /* marca da régua, pendurada no trilho */
+  content: ''; position: absolute; left: 50%; top: -15px;
+  width: 1px; height: 7px;
+  background: color-mix(in srgb, var(--fg) 48%, transparent);
+  pointer-events: none;
+}
+.tipografia__peso:hover::before { background: color-mix(in srgb, var(--fg) 8%, transparent); transform: none; }
+.tipografia__peso[aria-pressed='true'] { color: var(--surface); }
+.tipografia__peso[aria-pressed='true']::before { background: var(--fg); transform: none; }
+.tipografia__peso:focus-visible { outline: none; } /* o foco contorna a pílula */
+.tipografia__peso:focus-visible::before { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--fg); transform: none; }
+
+/* ---------- Bloco 2 · Hierarquia ---------- */
+.tipografia__bloco { margin-top: var(--tipografia-entre); }
+
+.tipografia__bloco-topo { align-items: end; margin-bottom: clamp(36px, 6vh, 64px); }
+.tipografia__bloco-rotulo { grid-column: 1 / -1; margin-bottom: 20px; }
+.tipografia__bloco-titulo { grid-column: 1 / span 6; }
+.tipografia__bloco-texto { grid-column: 7 / -1; text-wrap: pretty; }
+
+/* A tabela fecha com um filete: são cinco níveis, e os caracteres vêm depois, à parte. */
+.tipografia__linhas { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
+.tipografia__linha {
+  align-items: baseline;
+  padding: clamp(22px, 3.6vh, 36px) 0;
+  border-top: 1px solid var(--rule);
+}
+/* O nome fica fora do fluxo, acima: a linha de base da célula passa a ser a da
+   especificação, que assim divide a linha de base com a primeira linha da amostra. */
+.tipografia__linha-info { grid-column: 1 / span 3; position: relative; padding-top: 24px; }
+.tipografia__linha-nome { position: absolute; left: 0; top: 0; margin: 0; line-height: 16px; white-space: nowrap; }
+.tipografia__spec {
+  font-size: var(--fs-small); line-height: 1.4; color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tipografia__nivel {
+  grid-column: 4 / -1;
+  font-size: var(--fs); font-weight: var(--fw);
+  line-height: var(--lh); letter-spacing: var(--ls);
+  text-wrap: balance;
+}
+.tipografia__nivel--display { margin-left: -0.05em; } /* margem óptica do "D", como no título da abertura */
+.tipografia__nivel--texto { max-width: 32em; text-wrap: pretty; } /* linhas de até 70 caracteres */
+.tipografia__nivel--rotulo { text-transform: uppercase; }
+
+/* ---------- Bloco 3 · Caracteres ---------- */
+/* Mesma grade da tabela (rótulo em 3 colunas, espécime em 9), sem filetes: é um bloco próprio. */
+.tipografia__glifos-bloco { align-items: baseline; }
+.tipografia__glifos {
+  grid-column: 4 / -1;
+  font-size: clamp(22px, 2.8vw, 46px);
+  line-height: 1.45; letter-spacing: 0.01em;
+}
+.tipografia__glifos span { white-space: nowrap; } /* cada metade fica inteira: a quebra só acontece entre elas */
+
+/* ---------- Telas médias ---------- */
+@media (max-width: 1279px) {
+  .tipografia__peso { font-size: 13px; }
+}
+@media (min-width: 901px) and (max-width: 1199px) {
+  /* Aqui a coluna de texto já não cabe na altura do "Aa". Uma linha a mais no texto de
+     apoio deixa o rótulo claramente acima do "A", em vez de quase alinhado com ele. */
+  .tipografia__lead { max-width: 26em; }
+}
+@media (max-width: 1179px) {
+  /* console em pilha: a leitura sobe e o trilho ocupa a largura toda */
+  .tipografia__console { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+  .tipografia__leitura { margin-bottom: 0; }
+}
+@media (max-width: 1100px) {
+  .tipografia__linha-info { grid-column: 1 / span 4; }
+  .tipografia__nivel, .tipografia__glifos { grid-column: 5 / -1; }
+}
+
+/* ---------- Telas estreitas: pilha vertical ---------- */
+@media (max-width: 900px) {
+  .tipografia__aa { grid-column: 1 / -1; font-size: clamp(180px, 50vw, 380px); }
+  .tipografia__intro { grid-column: 1 / -1; margin-top: clamp(40px, 7vh, 64px); }
+  .tipografia__intro .eyebrow { margin-bottom: 28px; }
+  .tipografia__lead { padding-top: 22px; }
+  .tipografia__acao { margin-top: 32px; }
+
+  .tipografia__bloco-titulo, .tipografia__bloco-texto { grid-column: 1 / -1; }
+  .tipografia__bloco-texto { margin-top: 20px; }
+
+  /* o trilho volta a ocupar a largura toda e os pesos deixam de ser régua: viram botões em grade */
+  .tipografia__faixa { width: calc(100% + var(--tipografia-polegar)); margin-left: calc(var(--tipografia-polegar) / -2); }
+  .tipografia__pesos { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; height: auto; margin-top: 8px; }
+  .tipografia__peso { position: relative; left: auto; transform: none; padding: 0 12px; font-size: 14px; }
+  .tipografia__peso::before { inset: 0; transform: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 22%, transparent); }
+  .tipografia__peso::after { display: none; }
+  .tipografia__peso[aria-pressed='true']::before { box-shadow: none; }
+  .tipografia__peso:focus-visible::before { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--fg); }
+}
+@media (max-width: 700px) {
+  .tipografia__amostra-caixa { --tipografia-amostra-teto: clamp(40px, 12vw, 64px); --tipografia-amostra-linhas: 2; }
+  .tipografia__controle { --tipografia-polegar: 28px; }
+
+  .tipografia__linha, .tipografia__glifos-bloco { display: block; }
+  .tipografia__linha-info {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap;
+    padding-top: 0; margin-bottom: 16px;
+  }
+  .tipografia__linha-nome { position: static; }
+  .tipografia__glifos { font-size: clamp(24px, 5vw, 32px); line-height: 1.4; } /* cada alfabeto numa linha */
+}
+@media (max-width: 480px) {
+  .tipografia__glifos { font-size: clamp(24px, 7.6vw, 32px); } /* cada alfabeto em duas metades */
+}
+@media (max-width: 379px) {
+  /* telas muito estreitas: os pesos continuam em duas colunas */
+  .tipografia__pesos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tipografia__peso { padding: 0 6px; }
+}
+
+/* ---------- Toque: o polegar tem 44 px de área de pegar ----------
+   No iOS o controle só anda arrastando o polegar, e um disco de 28 px é alvo pequeno para
+   o dedo. O disco continua do mesmo tamanho: ele, o respiro branco e o anel de foco passam
+   a ser desenhados no meio de uma caixa transparente de 44 px. */
+@media (pointer: coarse) {
+  .tipografia__controle {
+    --tipografia-polegar: 44px;
+    --tipografia-disco: 14px; /* raio do disco */
+    --tipografia-desenho: radial-gradient(circle,
+      var(--accent) 0 3.5px,
+      var(--fg) 4.5px calc(var(--tipografia-disco) - 0.5px),
+      var(--surface) calc(var(--tipografia-disco) + 0.5px) calc(var(--tipografia-disco) + 4px),
+      transparent calc(var(--tipografia-disco) + 4.5px));
+    --tipografia-desenho-foco: radial-gradient(circle,
+      var(--accent) 0 3.5px,
+      var(--fg) 4.5px calc(var(--tipografia-disco) - 0.5px),
+      var(--surface) calc(var(--tipografia-disco) + 0.5px) calc(var(--tipografia-disco) + 3.5px),
+      var(--fg) calc(var(--tipografia-disco) + 4.5px) calc(var(--tipografia-disco) + 5.5px),
+      transparent calc(var(--tipografia-disco) + 6.5px));
+  }
+  /* Só o polegar responde ao dedo (como já é no iOS): no Android, encostar em qualquer ponto
+     do trilho mudava o peso, mesmo quando o gesto era para rolar a página. Os sete botões
+     continuam levando direto a cada peso. */
+  .tipografia__faixa { pointer-events: none; }
+  .tipografia__faixa::-webkit-slider-thumb { pointer-events: auto; border-radius: 0; background: var(--tipografia-desenho); box-shadow: none; }
+  .tipografia__faixa:focus-visible::-webkit-slider-thumb { background: var(--tipografia-desenho-foco); box-shadow: none; }
+  .tipografia__faixa::-moz-range-thumb { pointer-events: auto; border-radius: 0; background: var(--tipografia-desenho); box-shadow: none; }
+  .tipografia__faixa:focus-visible::-moz-range-thumb { background: var(--tipografia-desenho-foco); box-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tipografia__acao svg,
+  .tipografia__amostra-caixa::after,
+  .tipografia__cursor::after,
+  .tipografia__peso, .tipografia__peso::before { transition: none; }
+  /* regras separadas: um pseudo-elemento desconhecido invalida a lista inteira */
+  .tipografia__faixa::-webkit-slider-thumb { transition: none; }
+  .tipografia__faixa::-moz-range-thumb { transition: none; }
+}
