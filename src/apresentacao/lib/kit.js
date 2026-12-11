@@ -1,6 +1,6 @@
 // GERADO por tools/make-kit.mjs. Não edite à mão: rode `npm run kit`.
 // Caminhos relativos à raiz do site (pasta dist/).
-export const KIT_ZIP = {"href":"kit/blue-ocean-kit-de-marca.zip","name":"blue-ocean-kit-de-marca.zip","bytes":375732,"files":30};
+export const KIT_ZIP = {"href":"kit/blue-ocean-kit-de-marca.zip","name":"blue-ocean-kit-de-marca.zip","bytes":378397,"files":31};
 export const KIT_GROUPS = [
   {
     "id": "logo",

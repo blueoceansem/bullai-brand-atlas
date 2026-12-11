@@ -30,6 +30,10 @@ export const WORDMARK_LETTERS = [
 export const DIVIDER = { x: 541.078, w: 13.9762, h: 231.605, fill: '#F5DFA1' };
 export const LOCKUP = { w: 1176, h: 233, wordmarkX: 687, wordmarkY: 0 };
 export const ICON = { size: 723, radius: 105, symbolW: 470 };
+// Corte para tamanho pequeno (favicon da aba, 16 a 32 px): o mesmo quadrado com o símbolo a
+// 86% da largura em vez de 65%. Na proporção do ícone as ondas ficam com 6 px de altura numa
+// aba de 16 px e viram mancha. Ícone de tela inicial (180 px ou mais) segue o ICON.
+export const FAVICON_SYMBOL_W = 622;
 
 const paths = (list, attrs = () => '') => list.map((p) => `<path data-part="${p.id}" d="${p.d}"${attrs(p)}/>`).join('');
 const plain = (list) => list.map((p) => `<path d="${p.d}"/>`).join('');
@@ -73,8 +77,9 @@ export function lockupSVG({ symbol = '', word = '', div = '', cls = '', label = 
 
 // Ícone: quadrado de cantos arredondados com o símbolo no centro.
 // Sem cores explícitas, usa --icon-bg e --icon-fg (padrão: Abissal + Espuma).
-export function iconSVG({ bg = '', fg = '', cls = '', label = '', standalone = false } = {}) {
-  const { size, radius, symbolW } = ICON;
+// `symbolW` troca a largura do símbolo (o favicon usa FAVICON_SYMBOL_W).
+export function iconSVG({ bg = '', fg = '', cls = '', label = '', standalone = false, symbolW = ICON.symbolW } = {}) {
+  const { size, radius } = ICON;
   const k = symbolW / SYMBOL_W;
   const ox = (size - SYMBOL_W * k) / 2;
   const oy = (size - SYMBOL_H * k) / 2;
@@ -109,7 +114,7 @@ export function wordmarkMaskDataURI() {
 
 // Favicon: o ícone (Abissal + símbolo Céu).
 export function faviconSVG() {
-  return iconSVG({ bg: '#012444', fg: '#76A7FE', standalone: true });
+  return iconSVG({ bg: '#012444', fg: '#76A7FE', standalone: true, label: 'Blue Ocean', symbolW: FAVICON_SYMBOL_W });
 }
 
 /* ---------- Logo do hero: nasce de uma linha e termina no original ----------
